@@ -82,7 +82,6 @@ export function renderLandingPage(state, handlers) {
             <a href="#problem-space">Problem Space</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#benefits">Benefits</a>
-            <a href="#about-project">Project Info</a>
           </nav>
           <div style="display:flex;gap:10px;align-items:center">
             ${
@@ -95,7 +94,7 @@ export function renderLandingPage(state, handlers) {
         </div>
       </header>
 
-      <main class="landing-container">
+      <main class="landing-container" style="padding-bottom:56px">
         <section class="hero-section">
           <div>
             <span class="hero-eyebrow">${icon("sprout", 14)} Smart Irrigation &amp; Plant Stress Monitoring</span>
@@ -201,21 +200,6 @@ export function renderLandingPage(state, handlers) {
           </div>
         </section>
       </main>
-
-      <footer class="landing-footer" id="about-project">
-        <div class="landing-footer-inner">
-          <div>
-            <div style="font-weight:700;font-size:1rem;color:#FFFFFF;margin-bottom:4px">AgriPulse — Smart Irrigation &amp; Plant Stress Monitoring</div>
-            <div>Academic Prototype for Innovation and Design Thinking (1BIDTL108)</div>
-            <div style="color:#94A3B8;margin-top:4px">Department of CSE, BMS Institute of Technology and Management</div>
-          </div>
-          <div>
-            <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px">Team NULL POINTERS</div>
-            <div style="color:#CBD5E1">AAKANKSHA · CHANDANA.R. · SHIVALI SHAILENDRA · HARMAAN SINGH</div>
-            <div style="color:#94A3B8;margin-top:4px">Academic Prototype v1.0 · Advisory Decision Support Only</div>
-          </div>
-        </div>
-      </footer>
     </div>
   `;
 
