@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Local runtime data & uploaded images
+data/*.db
+data/*.db-journal
+data/*.db-wal
+uploads/*
+!uploads/.gitkeep
+
+# OS / Editor
+.DS_Store
