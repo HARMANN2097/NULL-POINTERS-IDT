@@ -2,7 +2,7 @@
 
 Academic prototype developed by **Team NULL POINTERS** for **Innovation and Design Thinking (`1BIDTL108`)** at the **Department of CSE, BMS Institute of Technology and Management**.
 
-**Team Members:** AAKANKSHA · CHANDANA.R. · SHIVALI SHAILENDRA · HARMAAN SINGH
+**Team Members:** AAKANKSHA · CHANDANA.R. · SHIVALI SHAILENDRA · HARMANN SINGH
 
 ---
 
