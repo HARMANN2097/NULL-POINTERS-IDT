@@ -1,11 +1,19 @@
 """Central configuration, constants, crop baselines, and role permissions."""
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
-DATA_DIR = BASE_DIR / "data"
-UPLOAD_DIR = BASE_DIR / "uploads"
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+if IS_VERCEL:
+    DATA_DIR = Path("/tmp/agripulse_data")
+    UPLOAD_DIR = Path("/tmp/agripulse_uploads")
+else:
+    DATA_DIR = BASE_DIR / "data"
+    UPLOAD_DIR = BASE_DIR / "uploads"
+
 DB_PATH = DATA_DIR / "agripulse.db"
 
 DEFAULT_HOST = "127.0.0.1"

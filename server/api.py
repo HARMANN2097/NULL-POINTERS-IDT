@@ -22,6 +22,7 @@ from .auth import (
 )
 from .config import (
     ALERT_CATEGORIES,
+    BASE_DIR,
     CROP_PROFILES,
     MAX_UPLOAD_BYTES,
     ROLE_ADVISER,
@@ -113,7 +114,7 @@ def _assert_zone_access(conn: sqlite3.Connection, user_id: int, zone_id: int) ->
 def _save_uploaded_image(data_url: str | None, sample_path: str | None = None) -> tuple[str, bytes | None]:
     """Validate and store a base64 image upload or allow a known sample preset path."""
     if sample_path and sample_path in SAFE_SAMPLE_IMAGES:
-        disk_path = UPLOAD_DIR.parent / sample_path.lstrip("/")
+        disk_path = BASE_DIR / sample_path.lstrip("/")
         raw = disk_path.read_bytes() if disk_path.exists() else None
         return sample_path, raw
 
