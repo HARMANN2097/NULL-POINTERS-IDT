@@ -1,7 +1,8 @@
 // B. Authentication (Sign In, Registration, Forgot Password, Demo Role Login)
 
 import { apiRequest } from "../api.js";
-import { esc, showToast } from "../components.js";
+import { bindUtilityControls, esc, renderUtilityControls, showToast } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export function renderAuthPage(state, handlers, initialTab = "login") {
@@ -12,6 +13,7 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
   const root = document.getElementById("app-root");
 
   function render() {
+    const lang = getActiveLang(state);
     root.innerHTML = `
       <div class="auth-page">
         <aside class="auth-brand-panel">
@@ -20,22 +22,20 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
               <span class="brand-mark brand-mark-teal">${icon("sprout", 19)}</span>
               <span>AgriPulse</span>
             </a>
-            <h1 style="font-size:1.9rem;line-height:1.2;margin:0 0 14px">Practical Field Visibility for Better Water &amp; Crop Decisions</h1>
-            <p style="color:#CBD5E1;margin:0 0 26px;max-width:44ch">
-              Sign in with your own farm account or explore our pre-populated Karnataka smallholder demo farms across three distinct roles.
-            </p>
+            <h1 style="font-size:1.9rem;line-height:1.2;margin:0 0 14px">${esc(t("auth_headline", lang))}</h1>
+            <p style="color:#CBD5E1;margin:0 0 26px;max-width:44ch">${esc(t("auth_sub", lang))}</p>
             <div style="display:grid;gap:12px">
               <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.08)">
-                <strong style="display:block;font-size:0.92rem">Farmer / Farm Manager</strong>
-                <span style="font-size:0.82rem;color:#CBD5E1">Full farm &amp; zone setup, threshold configuration, readings, stress checks, and reports.</span>
+                <strong style="display:block;font-size:0.92rem">${esc(t("ben_1_title", lang))}</strong>
+                <span style="font-size:0.82rem;color:#CBD5E1">${esc(t("ben_1_desc", lang))}</span>
               </div>
               <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.08)">
-                <strong style="display:block;font-size:0.92rem">Farm Worker</strong>
-                <span style="font-size:0.82rem;color:#CBD5E1">Log manual soil checks, field observations, irrigation cycles, and alert acknowledgements.</span>
+                <strong style="display:block;font-size:0.92rem">${esc(t("ben_2_title", lang))}</strong>
+                <span style="font-size:0.82rem;color:#CBD5E1">${esc(t("ben_2_desc", lang))}</span>
               </div>
               <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.08)">
-                <strong style="display:block;font-size:0.92rem">Agricultural Adviser</strong>
-                <span style="font-size:0.82rem;color:#CBD5E1">Inspect history, moisture trends, and plant stress assessments; add advisory notes.</span>
+                <strong style="display:block;font-size:0.92rem">${esc(t("ben_3_title", lang))}</strong>
+                <span style="font-size:0.82rem;color:#CBD5E1">${esc(t("ben_3_desc", lang))}</span>
               </div>
             </div>
           </div>
@@ -46,13 +46,16 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
 
         <main class="auth-form-panel">
           <div class="card auth-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+              <a href="#landing" style="font-size:0.84rem">${esc(t("back_home", lang))}</a>
+              ${renderUtilityControls(lang, "auth")}
+            </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
               <div class="tabs" role="tablist">
-                <button type="button" class="tab-btn ${activeTab === "login" ? "active" : ""}" data-tab="login">Sign In</button>
-                <button type="button" class="tab-btn ${activeTab === "register" ? "active" : ""}" data-tab="register">Register</button>
-                <button type="button" class="tab-btn ${activeTab === "forgot" ? "active" : ""}" data-tab="forgot">Reset Password</button>
+                <button type="button" class="tab-btn ${activeTab === "login" ? "active" : ""}" data-tab="login">${esc(t("auth_tab_login", lang))}</button>
+                <button type="button" class="tab-btn ${activeTab === "register" ? "active" : ""}" data-tab="register">${esc(t("auth_tab_reg", lang))}</button>
+                <button type="button" class="tab-btn ${activeTab === "forgot" ? "active" : ""}" data-tab="forgot">${esc(t("auth_tab_forgot", lang))}</button>
               </div>
-              <a href="#landing" style="font-size:0.84rem">← Back to Home</a>
             </div>
 
             <div id="auth-error-box"></div>
@@ -60,8 +63,8 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
             ${
               activeTab === "login"
                 ? `
-                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">Welcome back</h2>
-                  <p class="card-subtitle" style="margin-bottom:16px">Sign in to access your farm monitoring workspace.</p>
+                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">${esc(t("auth_welcome", lang))}</h2>
+                  <p class="card-subtitle" style="margin-bottom:16px">${esc(t("auth_welcome_sub", lang))}</p>
                   <form id="login-form" class="form-grid" style="grid-template-columns:1fr">
                     <div class="field">
                       <label for="login-email">Email Address</label>
@@ -71,13 +74,13 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
                       <label for="login-password">Password</label>
                       <input id="login-password" name="password" type="password" required placeholder="Enter password" />
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+                    <button type="submit" class="btn btn-primary" style="width:100%">${esc(t("auth_tab_login", lang))}</button>
                   </form>
                 `
                 : activeTab === "register"
                 ? `
-                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">Create your farm account</h2>
-                  <p class="card-subtitle" style="margin-bottom:16px">Start fresh with your own farms, zones, and manual or demo tracking.</p>
+                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">${esc(t("auth_create_title", lang))}</h2>
+                  <p class="card-subtitle" style="margin-bottom:16px">${esc(t("auth_create_sub", lang))}</p>
                   <form id="register-form" class="form-grid" style="grid-template-columns:1fr">
                     <div class="field">
                       <label for="reg-name">Full Name</label>
@@ -172,6 +175,8 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
         </main>
       </div>
     `;
+
+    bindUtilityControls(root, handlers, "auth");
 
     const showErr = (msg) => {
       root.querySelector("#auth-error-box").innerHTML = msg

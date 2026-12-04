@@ -2,10 +2,13 @@
 
 import { apiRequest } from "../api.js";
 import { esc, renderAppShell, showToast } from "../components.js";
+import { applyTheme, getActiveLang, getTheme, setStoredLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderSettingsPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
+  const currentTheme = getTheme();
   const perms = user.permissions || {};
   const farms = state.farms || [];
 
@@ -42,11 +45,19 @@ export async function renderSettingsPage(state, handlers) {
           </div>
 
           <div class="field">
-            <label for="set-lang">Interface Language Preview</label>
+            <label for="set-lang">Interface Language (1st: EN, 2nd: KN, 3rd: HI)</label>
             <select id="set-lang" name="language">
-              <option value="en" ${user.language === "en" ? "selected" : ""}>English</option>
-              <option value="kn" ${user.language === "kn" ? "selected" : ""}>ಕನ್ನಡ · Kannada Navigation Labels</option>
-              <option value="hi" ${user.language === "hi" ? "selected" : ""}>हिन्दी · Hindi Navigation Labels</option>
+              <option value="en" ${lang === "en" ? "selected" : ""}>English (1st)</option>
+              <option value="kn" ${lang === "kn" ? "selected" : ""}>ಕನ್ನಡ · Kannada (2nd)</option>
+              <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी · Hindi (3rd)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="set-theme">${esc(t("theme_pref_title", lang))} — Color Theme</label>
+            <select id="set-theme" name="theme">
+              <option value="light" ${currentTheme === "light" ? "selected" : ""}>Light Mode</option>
+              <option value="dark" ${currentTheme === "dark" ? "selected" : ""}>Dark Mode</option>
             </select>
           </div>
 
@@ -85,7 +96,7 @@ export async function renderSettingsPage(state, handlers) {
           </div>
 
           <div class="field full" style="display:flex;justify-content:flex-end">
-            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="submit" class="btn btn-primary">${esc(t("save_settings", lang))}</button>
           </div>
         </form>
       </article>
@@ -141,11 +152,15 @@ export async function renderSettingsPage(state, handlers) {
   slot.querySelector("#settings-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    const chosenLang = fd.get("language") || "en";
+    const chosenTheme = fd.get("theme") || "light";
+    applyTheme(chosenTheme);
+    setStoredLang(chosenLang);
     const body = {
       name: fd.get("name"),
       phone: fd.get("phone"),
       preferred_farm_id: fd.get("preferred_farm_id") || null,
-      language: fd.get("language"),
+      language: chosenLang,
       units_moisture: fd.get("units_moisture") || user.units_moisture,
       units_area: fd.get("units_area") || user.units_area,
       units_temp: fd.get("units_temp") || user.units_temp,

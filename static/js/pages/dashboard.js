@@ -19,12 +19,14 @@ import {
   severityBadge,
   statusBadge,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 const SERIES_COLORS = ["#1B827D", "#15324B", "#D97706", "#2E7D5B", "#6366F1", "#B91C1C"];
 
 export async function renderDashboardPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
   const perms = user.permissions || {};
@@ -102,36 +104,36 @@ export async function renderDashboardPage(state, handlers) {
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${perms.can_manage_zones ? `<button type="button" class="btn btn-secondary btn-sm" id="dash-add-zone">${icon("plus", 15)} Add Zone</button>` : ""}
-        ${perms.can_record_readings && zones.length ? `<button type="button" class="btn btn-teal btn-sm" id="dash-add-reading">${icon("droplets", 15)} Record Reading</button>` : ""}
-        ${perms.can_record_observations && zones.length ? `<button type="button" class="btn btn-primary btn-sm" id="dash-add-obs">${icon("edit", 15)} Log Observation</button>` : ""}
+        ${perms.can_manage_zones ? `<button type="button" class="btn btn-secondary btn-sm" id="dash-add-zone">${icon("plus", 15)} ${esc(t("add_zone", lang))}</button>` : ""}
+        ${perms.can_record_readings && zones.length ? `<button type="button" class="btn btn-teal btn-sm" id="dash-add-reading">${icon("droplets", 15)} ${esc(t("record_reading", lang))}</button>` : ""}
+        ${perms.can_record_observations && zones.length ? `<button type="button" class="btn btn-primary btn-sm" id="dash-add-obs">${icon("edit", 15)} ${esc(t("log_observation", lang))}</button>` : ""}
       </div>
     </section>
 
     <section class="kpi-grid" aria-label="Farm key metrics">
       <article class="kpi-card">
-        <div class="kpi-label"><span>Fields / Zones</span>${icon("map", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("kpi_zones", lang))}</span>${icon("map", 15)}</div>
         <div class="kpi-value">${zones.length}</div>
         <div class="kpi-meta">${new Set(zones.map((z) => z.crop)).size} distinct crops tracked</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label"><span>Farm Status</span>${icon("shield", 15)}</div>
-        <div style="margin:4px 0">${statusBadge(overallStatus.code, overallStatus.label)}</div>
+        <div class="kpi-label"><span>${esc(t("kpi_status", lang))}</span>${icon("shield", 15)}</div>
+        <div style="margin:4px 0">${statusBadge(overallStatus.code, overallStatus.label, lang)}</div>
         <div class="kpi-meta">${staleOrMissingCount ? `${staleOrMissingCount} zone(s) stale or offline` : "All active zones reporting"}</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label"><span>Fresh Moisture Avg</span>${icon("droplets", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("kpi_moisture", lang))}</span>${icon("droplets", 15)}</div>
         <div class="kpi-value">${avgMoisture}</div>
         <div class="kpi-meta">${validMoistureVals.length}/${zones.length} zones with valid fresh readings</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label"><span>Active Alerts</span>${icon("bell", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("kpi_alerts", lang))}</span>${icon("bell", 15)}</div>
         <div class="kpi-value" style="color:${activeFarmAlerts.length ? "var(--red)" : "var(--green)"}">${activeFarmAlerts.length}</div>
         <div class="kpi-meta">${activeFarmAlerts.filter((a) => a.severity === "critical").length} critical · ${activeFarmAlerts.filter((a) => a.severity === "warning").length} attention</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-label">
-          <span>Weather Context</span>
+          <span>${esc(t("kpi_weather", lang))}</span>
           <button type="button" class="btn btn-ghost btn-xs" id="toggle-weather-btn" title="Simulate unavailable / refresh weather">${icon("refresh", 13)}</button>
         </div>
         ${
@@ -155,10 +157,10 @@ export async function renderDashboardPage(state, handlers) {
     <section aria-label="Zone overview">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
-          <h2 class="card-title">Field &amp; Zone Status Overview</h2>
-          <p class="card-subtitle">Each zone tracks independent soil, crop, moisture freshness, and stress status.</p>
+          <h2 class="card-title">${esc(t("zone_overview", lang))}</h2>
+          <p class="card-subtitle">${esc(t("zone_overview_sub", lang))}</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="dash-manage-farms">Manage Farms &amp; Zones →</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="dash-manage-farms">${esc(t("manage_farms_btn", lang))}</button>
       </div>
       ${
         zones.length === 0
@@ -182,7 +184,7 @@ export async function renderDashboardPage(state, handlers) {
                         <h3 class="card-title">${esc(z.name)}</h3>
                         <div class="card-subtitle">${esc(z.crop)} · ${esc(z.soil_type)} · ${esc(z.irrigation_method)}</div>
                       </div>
-                      ${statusBadge(z.status_code, z.status_label)}
+                      ${statusBadge(z.status_code, z.status_label, lang)}
                     </div>
 
                     <div class="zone-card-metrics">
@@ -208,8 +210,8 @@ export async function renderDashboardPage(state, handlers) {
                     </div>
 
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
-                      <button type="button" class="btn btn-primary btn-xs" data-inspect-zone="${z.id}">Inspect Zone</button>
-                      ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-quick-reading="${z.id}">+ Manual Reading</button>` : ""}
+                      <button type="button" class="btn btn-primary btn-xs" data-inspect-zone="${z.id}">${esc(t("inspect_zone", lang))}</button>
+                      ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-quick-reading="${z.id}">${esc(t("manual_reading", lang))}</button>` : ""}
                     </div>
                   </article>
                 `;

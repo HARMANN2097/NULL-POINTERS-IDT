@@ -66,17 +66,17 @@ export function renderLineChart(container, { series = [], yMin = 0, yMax = 100, 
   for (let i = 0; i <= ticks; i += 1) {
     const val = yMin + ((yMax - yMin) * i) / ticks;
     const y = mapY(val);
-    svg += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#E2E8F0" stroke-width="1"/>`;
-    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748B">${Math.round(val)}${escHtml(unit)}</text>`;
+    svg += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-light)">${Math.round(val)}${escHtml(unit)}</text>`;
   }
 
   // Optional target moisture threshold band
   if (bands && bands.low != null && bands.high != null) {
     const yTop = mapY(bands.high);
     const yBot = mapY(bands.low);
-    svg += `<rect x="${pad.left}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="#E5F4F3" opacity="0.55"/>`;
+    svg += `<rect x="${pad.left}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="var(--teal-100)" opacity="0.75"/>`;
     svg += `<line x1="${pad.left}" y1="${yBot}" x2="${width - pad.right}" y2="${yBot}" stroke="#D97706" stroke-dasharray="4 4" stroke-width="1.2"/>`;
-    svg += `<line x1="${pad.left}" y1="${yTop}" x2="${width - pad.right}" y2="${yTop}" stroke="#1B827D" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+    svg += `<line x1="${pad.left}" y1="${yTop}" x2="${width - pad.right}" y2="${yTop}" stroke="var(--teal)" stroke-dasharray="4 4" stroke-width="1.2"/>`;
   }
 
   // X-axis ticks (max 6 labels)
@@ -85,7 +85,7 @@ export function renderLineChart(container, { series = [], yMin = 0, yMax = 100, 
     if (idx % step === 0 || idx === labelSet.length - 1) {
       const x = mapX(idx);
       const shortLbl = lbl.length >= 10 ? lbl.slice(5, 10) : lbl;
-      svg += `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#64748B">${escHtml(shortLbl)}</text>`;
+      svg += `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="11" fill="var(--text-light)">${escHtml(shortLbl)}</text>`;
     }
   });
 
@@ -106,7 +106,7 @@ export function renderLineChart(container, { series = [], yMin = 0, yMax = 100, 
 
     pts.forEach((p) => {
       const tip = `<strong>${escHtml(s.name)}</strong><br/>${escHtml(p.displayDate || p.label)}: <b>${p.value}${escHtml(unit)}</b>${p.meta ? `<br/>${escHtml(p.meta)}` : ""}`;
-      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="${s.color}" stroke-width="2.4" data-tip="${escHtml(tip)}" style="cursor:pointer"/>`;
+      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--surface)" stroke="${s.color}" stroke-width="2.4" data-tip="${escHtml(tip)}" style="cursor:pointer"/>`;
     });
   });
 
@@ -147,8 +147,8 @@ export function renderBarChart(container, { bars = [], yMax = null, unit = "", h
   for (let i = 0; i <= 4; i += 1) {
     const v = (topVal * i) / 4;
     const y = pad.top + plotH - (v / topVal) * plotH;
-    svg += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#E2E8F0" stroke-width="1"/>`;
-    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748B">${Math.round(v)}${escHtml(unit)}</text>`;
+    svg += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-light)">${Math.round(v)}${escHtml(unit)}</text>`;
   }
 
   const slotW = plotW / bars.length;
@@ -163,9 +163,9 @@ export function renderBarChart(container, { bars = [], yMax = null, unit = "", h
     const tip = `<strong>${escHtml(b.fullLabel || b.label)}</strong><br/>${val}${escHtml(unit)}${b.meta ? `<br/>${escHtml(b.meta)}` : ""}`;
 
     svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, barH).toFixed(1)}" rx="5" fill="${color}" data-tip="${escHtml(tip)}" style="cursor:pointer"/>`;
-    svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15324B">${val}${escHtml(unit)}</text>`;
+    svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--navy)">${val}${escHtml(unit)}</text>`;
     const shortLbl = b.label.length > 13 ? `${b.label.slice(0, 11)}..` : b.label;
-    svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="10.5" fill="#526577">${escHtml(shortLbl)}</text>`;
+    svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">${escHtml(shortLbl)}</text>`;
   });
 
   svg += `</svg>`;

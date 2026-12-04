@@ -1,6 +1,7 @@
 // Shared UI helpers, formatters, badges, modals, and app layout shell
 
 import { apiRequest } from "./api.js";
+import { getActiveLang, getStoredLang, getTheme, SUPPORTED_LANGUAGES, t, translateStatusLabel } from "./i18n.js";
 import { icon } from "./icons.js";
 
 export function esc(str) {
@@ -64,7 +65,7 @@ export function formatMoisture(val, user) {
   return `${num.toFixed(1)}% VWC`;
 }
 
-export function statusBadge(statusCode, statusLabel) {
+export function statusBadge(statusCode, statusLabel, lang = getStoredLang()) {
   const map = {
     normal: "badge-normal",
     needs_attention: "badge-critical",
@@ -73,7 +74,7 @@ export function statusBadge(statusCode, statusLabel) {
     no_data: "badge-critical",
   };
   const cls = map[statusCode] || "badge-neutral";
-  return `<span class="badge ${cls}">${esc(statusLabel || statusCode)}</span>`;
+  return `<span class="badge ${cls}">${esc(translateStatusLabel(statusCode, statusLabel, lang))}</span>`;
 }
 
 export function sourceBadge(reading) {
@@ -515,57 +516,49 @@ export function openIrrigationModal(zones, defaultZoneId, onSaved) {
   });
 }
 
-const NAV_LABELS_LOCALIZED = {
-  en: {
-    dashboard: "Dashboard",
-    farms: "Farms & Zones",
-    moisture: "Soil Moisture",
-    stress: "Plant Stress AI",
-    guidance: "Irrigation Guidance",
-    alerts: "Alerts",
-    history: "History & Reports",
-    settings: "Profile & Settings",
-  },
-  kn: {
-    dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ · Dashboard",
-    farms: "ಜಮೀನು ಮತ್ತು ವಲಯ · Farms",
-    moisture: "ಮಣ್ಣಿನ ತೇವಾಂಶ · Moisture",
-    stress: "ಸಸ್ಯ ಒತ್ತಡ · Plant Stress",
-    guidance: "ನೀರಾವರಿ ಮಾರ್ಗದರ್ಶಿ · Guidance",
-    alerts: "ಎಚ್ಚರಿಕೆಗಳು · Alerts",
-    history: "ಇತಿಹಾಸ ಮತ್ತು ವರದಿ · History",
-    settings: "ಸೆಟ್ಟಿಂಗ್ಸ್ · Settings",
-  },
-  hi: {
-    dashboard: "डैशबोर्ड · Dashboard",
-    farms: "खेत और ज़ोन · Farms",
-    moisture: "मिट्टी की नमी · Moisture",
-    stress: "पौधा तनाव · Plant Stress",
-    guidance: "सिंचाई मार्गदर्शन · Guidance",
-    alerts: "अलर्ट · Alerts",
-    history: "इतिहास और रिपोर्ट · History",
-    settings: "सेटिंग्स · Settings",
-  },
-};
+export function renderUtilityControls(lang, prefix = "util") {
+  const theme = getTheme();
+  const isDark = theme === "dark";
+  return `
+    <div class="utility-controls">
+      <select class="lang-select" id="${esc(prefix)}-lang-select" aria-label="Language selector">
+        ${SUPPORTED_LANGUAGES.map((l) => `<option value="${l.code}" ${lang === l.code ? "selected" : ""}>${esc(l.label)}</option>`).join("")}
+      </select>
+      <button type="button" class="theme-toggle-btn" id="${esc(prefix)}-theme-btn" aria-label="Toggle dark mode">
+        ${icon(isDark ? "sun" : "moon", 15)}
+        <span>${esc(isDark ? t("light_mode", lang) : t("dark_mode", lang))}</span>
+      </button>
+    </div>
+  `;
+}
+
+export function bindUtilityControls(root, handlers, prefix = "util") {
+  root.querySelector(`#${prefix}-lang-select`)?.addEventListener("change", (e) => {
+    handlers.setLanguage?.(e.target.value);
+  });
+  root.querySelector(`#${prefix}-theme-btn`)?.addEventListener("click", () => {
+    handlers.toggleTheme?.();
+  });
+}
 
 export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handlers) {
   const user = state.user;
-  const lang = user?.language || "en";
-  const labels = NAV_LABELS_LOCALIZED[lang] || NAV_LABELS_LOCALIZED.en;
+  const lang = getActiveLang(state);
+  const translatedTitle = activeRoute !== "zone" ? t(`page_${activeRoute}`, lang) : pageTitle;
   const activeAlertsCount = (state.alerts || []).filter((a) => a.status === "active").length;
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
   const perms = user?.permissions || {};
 
   const navItems = [
-    { route: "dashboard", label: labels.dashboard, ic: "dashboard" },
-    { route: "farms", label: labels.farms, ic: "map" },
-    { route: "moisture", label: labels.moisture, ic: "droplets" },
-    { route: "stress", label: labels.stress, ic: "scan" },
-    { route: "guidance", label: labels.guidance, ic: "compass" },
-    { route: "alerts", label: labels.alerts, ic: "bell", badge: activeAlertsCount },
-    { route: "history", label: labels.history, ic: "history" },
-    { route: "settings", label: labels.settings, ic: "settings" },
+    { route: "dashboard", label: t("nav_dashboard", lang), ic: "dashboard" },
+    { route: "farms", label: t("nav_farms", lang), ic: "map" },
+    { route: "moisture", label: t("nav_moisture", lang), ic: "droplets" },
+    { route: "stress", label: t("nav_stress", lang), ic: "scan" },
+    { route: "guidance", label: t("nav_guidance", lang), ic: "compass" },
+    { route: "alerts", label: t("nav_alerts", lang), ic: "bell", badge: activeAlertsCount },
+    { route: "history", label: t("nav_history", lang), ic: "history" },
+    { route: "settings", label: t("nav_settings", lang), ic: "settings" },
   ];
 
   const root = document.getElementById("app-root");
@@ -600,7 +593,7 @@ export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handl
             <div class="user-chip-role">${esc(user.role_label)}</div>
           </div>
           <button class="nav-item" id="signout-btn" style="color:#FCA5A5">
-            <span class="nav-item-left">${icon("logout", 17)}<span>Sign Out</span></span>
+            <span class="nav-item-left">${icon("logout", 17)}<span>${esc(t("sign_out", lang))}</span></span>
           </button>
         </div>
       </aside>
@@ -609,7 +602,7 @@ export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handl
         <header class="topbar no-print">
           <div class="topbar-left">
             <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">${icon("menu", 18)}</button>
-            <h1 class="topbar-title">${esc(pageTitle)}</h1>
+            <h1 class="topbar-title">${esc(translatedTitle || pageTitle)}</h1>
           </div>
           <div class="topbar-right">
             ${
@@ -619,12 +612,13 @@ export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handl
                    </select>`
                 : ""
             }
+            ${renderUtilityControls(lang, "topbar")}
             ${
               perms.can_record_readings && selectedFarm && selectedFarm.zones?.length
-                ? `<button type="button" class="btn btn-secondary btn-sm" id="topbar-add-reading">${icon("plus", 15)} Log Moisture</button>`
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="topbar-add-reading">${icon("plus", 15)} ${esc(t("log_moisture", lang))}</button>`
                 : ""
             }
-            <button type="button" class="btn btn-teal btn-sm" id="topbar-stress-btn">${icon("scan", 15)} Stress Check</button>
+            <button type="button" class="btn btn-teal btn-sm" id="topbar-stress-btn">${icon("scan", 15)} ${esc(t("stress_check", lang))}</button>
           </div>
         </header>
 
@@ -632,6 +626,8 @@ export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handl
       </div>
     </div>
   `;
+
+  bindUtilityControls(root, handlers, "topbar");
 
   const sidebar = root.querySelector("#app-sidebar");
   const overlay = root.querySelector("#sidebar-overlay");

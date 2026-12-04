@@ -2,6 +2,7 @@
 
 import { apiRequest, getToken, setToken } from "./api.js";
 import { showToast } from "./components.js";
+import { applyTheme, getStoredLang, getTheme, setStoredLang, toggleTheme } from "./i18n.js";
 import { renderAlertsPage } from "./pages/alerts.js";
 import { renderAuthPage } from "./pages/auth.js";
 import { renderDashboardPage } from "./pages/dashboard.js";
@@ -123,6 +124,23 @@ const handlers = {
   updateUser: (u) => {
     state.user = u;
   },
+  toggleTheme: () => {
+    toggleTheme();
+    renderRoute();
+  },
+  setLanguage: async (lang) => {
+    setStoredLang(lang);
+    if (state.user) {
+      state.user.language = lang;
+      try {
+        const res = await apiRequest("/api/settings", { method: "PUT", body: { name: state.user.name, language: lang } });
+        state.user = res.user;
+      } catch {
+        // fallback cleanly using local state
+      }
+    }
+    await renderRoute();
+  },
 };
 
 async function renderRoute() {
@@ -176,6 +194,8 @@ async function renderRoute() {
 }
 
 async function bootstrap() {
+  applyTheme(getTheme());
+  setStoredLang(getStoredLang());
   try {
     state.meta = await apiRequest("/api/meta");
     const token = getToken();
@@ -183,6 +203,7 @@ async function bootstrap() {
       try {
         const me = await apiRequest("/api/auth/me");
         state.user = me.user;
+        if (state.user?.language) setStoredLang(state.user.language);
         await refreshData();
       } catch {
         setToken("");

@@ -1,74 +1,41 @@
-// A. Landing Page
+// A. Landing Page (Multilingual EN/KN/HI, Dark/Light Mode, Interactive AI Concept Demonstration)
 
+import { mountAiDemoWidget } from "../ai_demo.js";
 import { apiRequest } from "../api.js";
-import { esc, showToast } from "../components.js";
+import { bindUtilityControls, esc, renderUtilityControls, showToast } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 const SIX_PROBLEMS = [
-  {
-    id: "P1",
-    title: "Information Gap",
-    desc: "Timely, zone-specific soil moisture readings with clear timestamps and source labels replace guesswork.",
-    ic: "droplets",
-  },
-  {
-    id: "P2",
-    title: "Detection Gap",
-    desc: "Structured photo & symptom logging surfaces early plant stress cues while clearly noting overlapping causes.",
-    ic: "scan",
-  },
-  {
-    id: "P3",
-    title: "Field Variability",
-    desc: "Each field or zone tracks its own soil type, crop, irrigation method, and moisture thresholds separately.",
-    ic: "map",
-  },
-  {
-    id: "P4",
-    title: "Operational Burden",
-    desc: "Fast manual entry, searchable observation history, and one-click summary reports cut routine paperwork.",
-    ic: "history",
-  },
-  {
-    id: "P5",
-    title: "Resource Pressure",
-    desc: "Rainfall context and zone-level guidance help farmers weigh irrigation timing thoughtfully without blind schedules.",
-    ic: "cloudRain",
-  },
-  {
-    id: "P6",
-    title: "Trust & Access",
-    desc: "Plain-language alerts, visible stale/disconnected flags, and manual-entry fallback keep data honest and accessible.",
-    ic: "shield",
-  },
+  { id: "P1", titleKey: "p1_title", descKey: "p1_desc", ic: "droplets" },
+  { id: "P2", titleKey: "p2_title", descKey: "p2_desc", ic: "scan" },
+  { id: "P3", titleKey: "p3_title", descKey: "p3_desc", ic: "map" },
+  { id: "P4", titleKey: "p4_title", descKey: "p4_desc", ic: "history" },
+  { id: "P5", titleKey: "p5_title", descKey: "p5_desc", ic: "cloudRain" },
+  { id: "P6", titleKey: "p6_title", descKey: "p6_desc", ic: "shield" },
 ];
 
 const WORKFLOW_STEPS = [
-  {
-    step: "01",
-    title: "Map Farms & Distinct Zones",
-    desc: "Set up each farm and separate zones by crop, soil type, and irrigation method instead of one farm-wide average.",
-  },
-  {
-    step: "02",
-    title: "Capture Moisture & Weather",
-    desc: "Combine manual field checks or simulated sensor feeds with farm weather context and explicit freshness timestamps.",
-  },
-  {
-    step: "03",
-    title: "Run Indicative Stress Checks",
-    desc: "Upload plant photos with symptom notes to receive cautious stress estimates with confidence levels and alternative causes.",
-  },
-  {
-    step: "04",
-    title: "Decide with Farmer Control",
-    desc: "Review explained irrigation guidance, acknowledge alerts, log manual watering, and export seasonal reports.",
-  },
+  { step: "01", titleKey: "step1_title", descKey: "step1_desc" },
+  { step: "02", titleKey: "step2_title", descKey: "step2_desc" },
+  { step: "03", titleKey: "step3_title", descKey: "step3_desc" },
+  { step: "04", titleKey: "step4_title", descKey: "step4_desc" },
 ];
 
 export function renderLandingPage(state, handlers) {
   const root = document.getElementById("app-root");
   const signedIn = Boolean(state.user);
+  const lang = getActiveLang(state);
+
+  async function launchFullDemo() {
+    try {
+      const res = await apiRequest("/api/auth/demo", { method: "POST", body: { role: "farmer" } });
+      showToast("Signed in to Demo Farmer workspace.", "success");
+      await handlers.onAuthSuccess(res.token, res.user, "dashboard");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
 
   root.innerHTML = `
     <div>
@@ -79,16 +46,18 @@ export function renderLandingPage(state, handlers) {
             <span>AgriPulse</span>
           </a>
           <nav class="landing-links" aria-label="Landing sections">
-            <a href="#problem-space">Problem Space</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#benefits">Benefits</a>
+            <a href="#problem-space">${esc(t("land_problem_space", lang))}</a>
+            <a href="#how-it-works">${esc(t("land_how_it_works", lang))}</a>
+            <a href="#ai-demo">${esc(t("land_ai_demo", lang))}</a>
+            <a href="#benefits">${esc(t("land_benefits", lang))}</a>
           </nav>
-          <div style="display:flex;gap:10px;align-items:center">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${renderUtilityControls(lang, "land")}
             ${
               signedIn
-                ? `<button type="button" class="btn btn-primary btn-sm" id="landing-open-dash">Open Dashboard</button>`
-                : `<button type="button" class="btn btn-secondary btn-sm" id="landing-signin-btn">Sign In</button>
-                   <button type="button" class="btn btn-teal btn-sm" id="landing-get-started-btn">Get Started</button>`
+                ? `<button type="button" class="btn btn-primary btn-sm" id="landing-open-dash">${esc(t("open_dashboard", lang))}</button>`
+                : `<button type="button" class="btn btn-secondary btn-sm" id="landing-signin-btn">${esc(t("sign_in", lang))}</button>
+                   <button type="button" class="btn btn-teal btn-sm" id="landing-get-started-btn">${esc(t("get_started", lang))}</button>`
             }
           </div>
         </div>
@@ -97,25 +66,22 @@ export function renderLandingPage(state, handlers) {
       <main class="landing-container" style="padding-bottom:56px">
         <section class="hero-section">
           <div>
-            <span class="hero-eyebrow">${icon("sprout", 14)} Smart Irrigation &amp; Plant Stress Monitoring</span>
-            <h1 class="hero-title">Zone-Level Soil Moisture Visibility &amp; Early Plant Stress Guidance</h1>
-            <p class="hero-desc">
-              AgriPulse brings together soil moisture checks, weather and rainfall context, plant photo observations,
-              and transparent decision support in one calm workspace—built to keep farmers informed and in complete control.
-            </p>
+            <span class="hero-eyebrow">${icon("sprout", 14)} ${esc(t("hero_eyebrow", lang))}</span>
+            <h1 class="hero-title">${esc(t("hero_title", lang))}</h1>
+            <p class="hero-desc">${esc(t("hero_desc", lang))}</p>
             <div class="hero-actions">
               ${
                 signedIn
-                  ? `<button type="button" class="btn btn-primary" id="hero-dash-btn">Go to Farmer Dashboard</button>`
-                  : `<button type="button" class="btn btn-primary" id="hero-get-started-btn">Get Started Free</button>
-                     <button type="button" class="btn btn-teal" id="hero-demo-btn">${icon("eye", 16)} Try Interactive Demo</button>
-                     <button type="button" class="btn btn-secondary" id="hero-signin-btn">Sign In</button>`
+                  ? `<button type="button" class="btn btn-primary" id="hero-dash-btn">${esc(t("open_dashboard", lang))}</button>`
+                  : `<button type="button" class="btn btn-primary" id="hero-get-started-btn">${esc(t("hero_cta_start", lang))}</button>
+                     <button type="button" class="btn btn-teal" id="hero-demo-btn">${icon("eye", 16)} ${esc(t("hero_cta_demo", lang))}</button>
+                     <button type="button" class="btn btn-secondary" id="hero-ai-scroll-btn">${icon("cpu", 16)} ${esc(t("hero_cta_ai", lang))}</button>`
               }
             </div>
             <div class="hero-trust-row">
-              <span>✓ Works with or without IoT sensors</span>
-              <span>✓ Explicit data freshness &amp; demo labels</span>
-              <span>✓ Advisory only — no forced automation</span>
+              <span>${esc(t("hero_trust_1", lang))}</span>
+              <span>${esc(t("hero_trust_2", lang))}</span>
+              <span>${esc(t("hero_trust_3", lang))}</span>
             </div>
           </div>
 
@@ -123,18 +89,22 @@ export function renderLandingPage(state, handlers) {
             <img src="/static/images/hero-farm.jpg" alt="Lush green crop rows with drip irrigation at sunrise" />
             <div class="hero-floating-meta">
               <div>
-                <strong style="color:var(--navy)">Multi-Zone Farm Visibility</strong>
-                <div style="color:var(--text-muted);font-size:0.8rem">Separate crop, soil &amp; moisture status per field block</div>
+                <strong style="color:var(--navy)">${esc(t("hero_card_title", lang))}</strong>
+                <div style="color:var(--text-muted);font-size:0.8rem">${esc(t("hero_card_sub", lang))}</div>
               </div>
-              <span class="badge badge-normal">Farmer-Controlled</span>
+              <span class="badge badge-normal">${esc(t("hero_card_badge", lang))}</span>
             </div>
           </div>
         </section>
 
+        <section class="section-block" id="ai-demo">
+          <div id="ai-demo-mount"></div>
+        </section>
+
         <section class="section-block" id="problem-space">
           <div class="section-header">
-            <h2>Designed Around Six Real-World Field Challenges</h2>
-            <p>Grounded in our Innovation &amp; Design Thinking problem-space study with smallholder farmers and field advisers.</p>
+            <h2>${esc(t("prob_heading", lang))}</h2>
+            <p>${esc(t("prob_sub", lang))}</p>
           </div>
           <div class="grid-3">
             ${SIX_PROBLEMS.map(
@@ -142,8 +112,8 @@ export function renderLandingPage(state, handlers) {
               <article class="card">
                 <div class="icon-box ${p.id === "P2" || p.id === "P5" ? "icon-box-teal" : ""}">${icon(p.ic, 20)}</div>
                 <span class="badge badge-neutral" style="margin-bottom:8px">${esc(p.id)}</span>
-                <h3 class="card-title" style="margin-bottom:6px">${esc(p.title)}</h3>
-                <p style="margin:0;color:var(--text-muted);font-size:0.9rem">${esc(p.desc)}</p>
+                <h3 class="card-title" style="margin-bottom:6px">${esc(t(p.titleKey, lang))}</h3>
+                <p style="margin:0;color:var(--text-muted);font-size:0.9rem">${esc(t(p.descKey, lang))}</p>
               </article>
             `
             ).join("")}
@@ -152,16 +122,16 @@ export function renderLandingPage(state, handlers) {
 
         <section class="section-block" id="how-it-works">
           <div class="section-header">
-            <h2>How AgriPulse Works</h2>
-            <p>Simple enough for first-time users, structured enough for farm managers and agricultural advisers.</p>
+            <h2>${esc(t("how_heading", lang))}</h2>
+            <p>${esc(t("how_sub", lang))}</p>
           </div>
           <div class="grid-4">
             ${WORKFLOW_STEPS.map(
               (s) => `
               <article class="card">
                 <div style="font-size:0.85rem;font-weight:800;color:var(--teal);margin-bottom:8px">STEP ${s.step}</div>
-                <h3 class="card-title" style="margin-bottom:6px">${esc(s.title)}</h3>
-                <p style="margin:0;color:var(--text-muted);font-size:0.88rem">${esc(s.desc)}</p>
+                <h3 class="card-title" style="margin-bottom:6px">${esc(t(s.titleKey, lang))}</h3>
+                <p style="margin:0;color:var(--text-muted);font-size:0.88rem">${esc(t(s.descKey, lang))}</p>
               </article>
             `
             ).join("")}
@@ -170,32 +140,31 @@ export function renderLandingPage(state, handlers) {
 
         <section class="section-block" id="benefits">
           <div class="section-header">
-            <h2>Built for Every Role on the Farm</h2>
-            <p>Role-aware access supports farm owners, field workers, and agricultural advisers without clutter.</p>
+            <h2>${esc(t("ben_heading", lang))}</h2>
+            <p>${esc(t("ben_sub", lang))}</p>
           </div>
           <div class="grid-3">
             <article class="card">
-              <h3 class="card-title">Smallholder Farmers &amp; Managers</h3>
-              <p class="card-subtitle" style="margin-bottom:10px">Clear daily status &amp; full control</p>
-              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">Compare zones side-by-side, see which readings are fresh vs stale, review rainfall context, and export season summaries.</p>
+              <h3 class="card-title">${esc(t("ben_1_title", lang))}</h3>
+              <p class="card-subtitle" style="margin-bottom:10px">${esc(t("ben_1_sub", lang))}</p>
+              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">${esc(t("ben_1_desc", lang))}</p>
             </article>
             <article class="card">
-              <h3 class="card-title">Field Workers</h3>
-              <p class="card-subtitle" style="margin-bottom:10px">Low-friction mobile field capture</p>
-              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">Quickly enter manual soil checks, upload leaf photos during canopy walks, log manual irrigation cycles, and acknowledge alerts.</p>
+              <h3 class="card-title">${esc(t("ben_2_title", lang))}</h3>
+              <p class="card-subtitle" style="margin-bottom:10px">${esc(t("ben_2_sub", lang))}</p>
+              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">${esc(t("ben_2_desc", lang))}</p>
             </article>
             <article class="card">
-              <h3 class="card-title">Agricultural Advisers</h3>
-              <p class="card-subtitle" style="margin-bottom:10px">Transparent provenance &amp; history</p>
-              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">Inspect timestamped moisture curves, observation photos, and uncertainty-labelled stress assessments to guide farmers accurately.</p>
+              <h3 class="card-title">${esc(t("ben_3_title", lang))}</h3>
+              <p class="card-subtitle" style="margin-bottom:10px">${esc(t("ben_3_sub", lang))}</p>
+              <p style="margin:0;font-size:0.9rem;color:var(--text-muted)">${esc(t("ben_3_desc", lang))}</p>
             </article>
           </div>
 
           <div class="notice notice-navy" style="margin-top:20px">
             ${icon("shield", 18)}
             <div>
-              <strong>Transparent Prototype Safeguards:</strong> Sensor simulations and weather snapshots in demo mode are explicitly labelled
-              <span class="badge badge-demo">DEMO DATA</span>. Indicative plant stress checks communicate uncertainty and overlapping causes—never claiming guaranteed diagnoses or automatic pump actuation.
+              <strong>${esc(t("safeguard_prefix", lang))}</strong> ${esc(t("safeguard_text", lang))}
             </div>
           </div>
         </section>
@@ -203,20 +172,25 @@ export function renderLandingPage(state, handlers) {
     </div>
   `;
 
+  bindUtilityControls(root, handlers, "land");
+  mountAiDemoWidget(root.querySelector("#ai-demo-mount"), lang, signedIn ? () => handlers.navigate("dashboard") : launchFullDemo);
+
+  root.querySelectorAll('.landing-links a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const target = root.querySelector(link.getAttribute("href"));
+      target?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  root.querySelector("#hero-ai-scroll-btn")?.addEventListener("click", () => {
+    root.querySelector("#ai-demo")?.scrollIntoView({ behavior: "smooth" });
+  });
+
   root.querySelector("#landing-open-dash")?.addEventListener("click", () => handlers.navigate("dashboard"));
   root.querySelector("#hero-dash-btn")?.addEventListener("click", () => handlers.navigate("dashboard"));
   root.querySelector("#landing-signin-btn")?.addEventListener("click", () => handlers.navigate("auth", "login"));
-  root.querySelector("#hero-signin-btn")?.addEventListener("click", () => handlers.navigate("auth", "login"));
   root.querySelector("#landing-get-started-btn")?.addEventListener("click", () => handlers.navigate("auth", "register"));
   root.querySelector("#hero-get-started-btn")?.addEventListener("click", () => handlers.navigate("auth", "register"));
-
-  root.querySelector("#hero-demo-btn")?.addEventListener("click", async () => {
-    try {
-      const res = await apiRequest("/api/auth/demo", { method: "POST", body: { role: "farmer" } });
-      showToast("Signed in to Demo Farmer workspace.", "success");
-      await handlers.onAuthSuccess(res.token, res.user, "dashboard");
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  });
+  root.querySelector("#hero-demo-btn")?.addEventListener("click", launchFullDemo);
 }
