@@ -37,15 +37,12 @@ export async function renderDashboardPage(state, handlers) {
       <section class="card">
         <div class="empty-state">
           <div class="icon-box icon-box-teal">${icon("sprout", 24)}</div>
-          <h3>Welcome, ${esc(user.name)} — Create Your First Farm</h3>
-          <p>
-            Your account is ready. Add a farm profile and split it into distinct fields/zones so soil moisture,
-            observations, and irrigation guidance reflect local crop and soil conditions.
-          </p>
+          <h3>${esc(t("welcome_prefix", lang))} ${esc(user.name)} — ${esc(t("empty_farm_title", lang))}</h3>
+          <p>${esc(t("empty_farm_desc", lang))}</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
             ${
               perms.can_manage_farms
-                ? `<button type="button" class="btn btn-primary" id="dash-create-farm-btn">${icon("plus", 16)} Create My First Farm</button>`
+                ? `<button type="button" class="btn btn-primary" id="dash-create-farm-btn">${icon("plus", 16)} ${esc(t("empty_farm_btn", lang))}</button>`
                 : `<span class="badge badge-warning">Ask your Farm Manager to invite you to a farm</span>`
             }
           </div>
@@ -95,12 +92,12 @@ export async function renderDashboardPage(state, handlers) {
     <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h2 class="card-title" style="font-size:1.2rem">Welcome, ${esc(user.name)}</h2>
+          <h2 class="card-title" style="font-size:1.2rem">${esc(t("welcome_prefix", lang))} ${esc(user.name)}</h2>
           <span class="badge badge-teal">${esc(user.role_label)}</span>
-          ${selectedFarm.is_demo ? `<span class="badge badge-demo">DEMO FARM DATA</span>` : ""}
+          ${selectedFarm.is_demo ? `<span class="badge badge-demo">${esc(t("demo_data", lang))}</span>` : ""}
         </div>
         <p class="card-subtitle">
-          Monitoring <strong>${esc(selectedFarm.name)}</strong> · ${esc(selectedFarm.location)} · ${esc(formatArea(selectedFarm.total_area, selectedFarm.area_unit, user))}
+          ${esc(t("monitoring_prefix", lang))} <strong>${esc(selectedFarm.name)}</strong> · ${esc(selectedFarm.location)} · ${esc(formatArea(selectedFarm.total_area, selectedFarm.area_unit, user))}
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -225,8 +222,8 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Soil Moisture Trends</h3>
-            <p class="card-subtitle">Multi-zone progression with hover details (DEMO &amp; Manual sources mixed clearly)</p>
+            <h3 class="card-title">${esc(t("chart_trends", lang))}</h3>
+            <p class="card-subtitle">${esc(t("chart_trends_sub", lang))}</p>
           </div>
           <div class="tabs">
             <button type="button" class="tab-btn active" data-days="14">14d</button>
@@ -239,8 +236,8 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Zone-Wise Moisture Comparison</h3>
-            <p class="card-subtitle">Latest available readings contrasting field variability across ${esc(selectedFarm.name)}</p>
+            <h3 class="card-title">${esc(t("chart_compare", lang))}</h3>
+            <p class="card-subtitle">${esc(t("chart_compare_sub", lang))}</p>
           </div>
         </div>
         <div id="chart-zone-compare"></div>
@@ -251,8 +248,8 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Historical Zone Variations</h3>
-            <p class="card-subtitle">Target comfort band shaded</p>
+            <h3 class="card-title">${esc(t("chart_hist_var", lang))}</h3>
+            <p class="card-subtitle">${esc(t("chart_hist_sub", lang))}</p>
           </div>
           ${
             zones.length
@@ -268,8 +265,8 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Rainfall Trends</h3>
-            <p class="card-subtitle">Recent 24h rainfall snapshots (mm) · DEMO</p>
+            <h3 class="card-title">${esc(t("chart_rainfall", lang))}</h3>
+            <p class="card-subtitle">${esc(t("chart_rainfall_sub", lang))}</p>
           </div>
           <span class="badge badge-demo">DEMO</span>
         </div>
@@ -279,8 +276,8 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Irrigation Activity Over Time</h3>
-            <p class="card-subtitle">Farmer-logged manual cycles (liters)</p>
+            <h3 class="card-title">${esc(t("chart_irr", lang))}</h3>
+            <p class="card-subtitle">${esc(t("chart_irr_sub", lang))}</p>
           </div>
           ${perms.can_log_irrigation && zones.length ? `<button type="button" class="btn btn-secondary btn-xs" id="dash-log-irr">+ Log</button>` : ""}
         </div>
@@ -292,10 +289,10 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Notifications &amp; Warnings</h3>
-            <p class="card-subtitle">Active field &amp; data-quality alerts</p>
+            <h3 class="card-title">${esc(t("card_alerts", lang))}</h3>
+            <p class="card-subtitle">${esc(t("card_alerts_sub", lang))}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="dash-all-alerts">View All</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="dash-all-alerts">${esc(t("view_all", lang))}</button>
         </div>
         ${
           activeFarmAlerts.length === 0
@@ -326,10 +323,10 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Recent Observations</h3>
-            <p class="card-subtitle">Field &amp; plant health notes</p>
+            <h3 class="card-title">${esc(t("card_obs", lang))}</h3>
+            <p class="card-subtitle">${esc(t("card_obs_sub", lang))}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="dash-go-stress">Stress AI →</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="dash-go-stress">${esc(t("nav_stress", lang))} →</button>
         </div>
         ${
           (history.observations || []).length === 0
@@ -357,10 +354,10 @@ export async function renderDashboardPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Irrigation Activity Summary</h3>
-            <p class="card-subtitle">Manual logs only (farmer-controlled)</p>
+            <h3 class="card-title">${esc(t("card_irr_sum", lang))}</h3>
+            <p class="card-subtitle">${esc(t("card_irr_sum_sub", lang))}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="dash-go-guidance">Guidance →</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="dash-go-guidance">${esc(t("nav_guidance", lang))} →</button>
         </div>
         ${
           (history.irrigation_logs || []).length === 0

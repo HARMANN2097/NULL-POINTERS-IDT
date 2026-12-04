@@ -18,10 +18,12 @@ import {
   sourceBadge,
   statusBadge,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderFarmsPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const farms = state.farms || [];
   const perms = user.permissions || {};
   let searchText = "";
@@ -29,15 +31,15 @@ export async function renderFarmsPage(state, handlers) {
   const contentHtml = `
     <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <div>
-        <h2 class="card-title">Farms &amp; Field Variability Management</h2>
-        <p class="card-subtitle">Manage each farm as separate zones with distinct crops, soils, irrigation methods, and freshness rules.</p>
+        <h2 class="card-title">${esc(t("farms_title", lang))}</h2>
+        <p class="card-subtitle">${esc(t("farms_sub", lang))}</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input type="search" id="farm-search-input" placeholder="Search farms, zones, crops, soil..." style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;min-width:240px" />
+        <input type="search" id="farm-search-input" placeholder="${esc(t("farms_search_ph", lang))}" style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;min-width:240px" />
         ${
           perms.can_manage_farms
-            ? `<button type="button" class="btn btn-primary btn-sm" id="add-farm-btn">${icon("plus", 15)} Create Farm</button>`
-            : `<span class="badge badge-neutral">Read-only setup (${esc(user.role_label)})</span>`
+            ? `<button type="button" class="btn btn-primary btn-sm" id="add-farm-btn">${icon("plus", 15)} ${esc(t("farms_create", lang))}</button>`
+            : `<span class="badge badge-neutral">Read-only (${esc(user.role_label)})</span>`
         }
       </div>
     </section>
@@ -150,9 +152,9 @@ export async function renderFarmsPage(state, handlers) {
                         </div>
 
                         <div style="display:flex;gap:8px;flex-wrap:wrap">
-                          <button type="button" class="btn btn-primary btn-xs" data-view-zone="${z.id}">Zone Detail</button>
-                          ${perms.can_manage_zones ? `<button type="button" class="btn btn-secondary btn-xs" data-edit-zone="${z.id}" data-farm-id="${f.id}">Edit</button>` : ""}
-                          ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-zone-reading="${z.id}" data-farm-id="${f.id}">+ Reading</button>` : ""}
+                          <button type="button" class="btn btn-primary btn-xs" data-view-zone="${z.id}">${esc(t("inspect_zone", lang))}</button>
+                          ${perms.can_manage_zones ? `<button type="button" class="btn btn-secondary btn-xs" data-edit-zone="${z.id}" data-farm-id="${f.id}">${esc(t("edit", lang))}</button>` : ""}
+                          ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-zone-reading="${z.id}" data-farm-id="${f.id}">${esc(t("manual_reading", lang))}</button>` : ""}
                         </div>
                       </article>
                     `;

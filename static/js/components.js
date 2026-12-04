@@ -1,7 +1,7 @@
 // Shared UI helpers, formatters, badges, modals, and app layout shell
 
 import { apiRequest } from "./api.js";
-import { getActiveLang, getStoredLang, getTheme, SUPPORTED_LANGUAGES, t, translateStatusLabel } from "./i18n.js";
+import { getActiveLang, getStoredLang, getThemePref, SUPPORTED_LANGUAGES, t, translateStatusLabel } from "./i18n.js";
 import { icon } from "./icons.js";
 
 export function esc(str) {
@@ -517,16 +517,17 @@ export function openIrrigationModal(zones, defaultZoneId, onSaved) {
 }
 
 export function renderUtilityControls(lang, prefix = "util") {
-  const theme = getTheme();
-  const isDark = theme === "dark";
+  const pref = getThemePref();
+  const icName = pref === "dark" ? "moon" : pref === "light" ? "sun" : "monitor";
+  const lblKey = pref === "dark" ? "theme_dark" : pref === "light" ? "theme_light" : "theme_system";
   return `
     <div class="utility-controls">
       <select class="lang-select" id="${esc(prefix)}-lang-select" aria-label="Language selector">
         ${SUPPORTED_LANGUAGES.map((l) => `<option value="${l.code}" ${lang === l.code ? "selected" : ""}>${esc(l.label)}</option>`).join("")}
       </select>
-      <button type="button" class="theme-toggle-btn" id="${esc(prefix)}-theme-btn" aria-label="Toggle dark mode">
-        ${icon(isDark ? "sun" : "moon", 15)}
-        <span>${esc(isDark ? t("light_mode", lang) : t("dark_mode", lang))}</span>
+      <button type="button" class="theme-toggle-btn" id="${esc(prefix)}-theme-btn" title="Switch Light / Dark / System theme" aria-label="Switch Light / Dark / System theme">
+        ${icon(icName, 15)}
+        <span>${esc(t(lblKey, lang))}</span>
       </button>
     </div>
   `;
@@ -552,6 +553,7 @@ export function renderAppShell(state, activeRoute, pageTitle, contentHtml, handl
 
   const navItems = [
     { route: "dashboard", label: t("nav_dashboard", lang), ic: "dashboard" },
+    { route: "simulator", label: t("nav_simulator", lang), ic: "cpu" },
     { route: "farms", label: t("nav_farms", lang), ic: "map" },
     { route: "moisture", label: t("nav_moisture", lang), ic: "droplets" },
     { route: "stress", label: t("nav_stress", lang), ic: "scan" },

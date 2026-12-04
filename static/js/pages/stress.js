@@ -2,6 +2,7 @@
 
 import { apiRequest } from "../api.js";
 import { esc, formatTime, renderAppShell, showToast } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 const SYMPTOM_CHIPS = [
@@ -16,6 +17,7 @@ const SYMPTOM_CHIPS = [
 
 export async function renderStressPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
   const zones = selectedFarm?.zones || [];
@@ -43,10 +45,8 @@ export async function renderStressPage(state, handlers) {
     <div class="notice notice-amber">
       ${icon("alertTriangle", 18)}
       <div>
-        <strong>Indicative Prototype Decision Support Only — Not a Guaranteed Diagnosis:</strong>
-        Visual plant symptoms overlap across water deficit, over-watering, nutrient imbalance, pests, and disease.
-        Because no live computer-vision pathology API is attached, this module runs a clearly labelled
-        <span class="badge badge-demo">DEMO HEURISTIC ENGINE</span> to communicate possible stress signals and uncertainty.
+        <strong>${esc(t("stress_banner", lang))}</strong>
+        <span class="badge badge-demo" style="margin-left:6px">DEMO HEURISTIC ENGINE</span>
       </div>
     </div>
 
@@ -54,8 +54,8 @@ export async function renderStressPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Submit Plant Photo &amp; Field Symptoms</h2>
-            <p class="card-subtitle">Select zone, upload a photograph (or test a sample leaf), and describe visible cues</p>
+            <h2 class="card-title">${esc(t("stress_submit_title", lang))}</h2>
+            <p class="card-subtitle">${esc(t("sim_img_sub", lang))}</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export async function renderStressPage(state, handlers) {
           </div>
 
           <div class="field full">
-            <button type="submit" class="btn btn-primary" id="run-assess-btn">${icon("scan", 16)} Initiate Indicative Assessment</button>
+            <button type="submit" class="btn btn-primary" id="run-assess-btn">${icon("scan", 16)} ${esc(t("stress_run_btn", lang))}</button>
           </div>
         </form>
       </article>
@@ -137,8 +137,8 @@ export async function renderStressPage(state, handlers) {
       <article class="card" id="assessment-result-card">
         <div class="empty-state" style="height:100%;align-content:center">
           <div class="icon-box icon-box-teal">${icon("scan", 24)}</div>
-          <h3>Indicative Stress Result Appears Here</h3>
-          <p>Upload a plant photo or pick a sample leaf on the left, add visible observations, and initiate an assessment to inspect possible indicators, uncertainty, and alternative causes.</p>
+          <h3>${esc(t("stress_result_empty", lang))}</h3>
+          <p>${esc(t("sim_img_sub", lang))}</p>
         </div>
       </article>
     </section>
@@ -146,8 +146,8 @@ export async function renderStressPage(state, handlers) {
     <section class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Recent Indicative Stress Assessments (${pastAssessments.length})</h2>
-          <p class="card-subtitle">Saved assessments preserve crop context, model/demo version, uncertainty, and user corrections</p>
+          <h2 class="card-title">${esc(t("stress_history_title", lang))} (${pastAssessments.length})</h2>
+          <p class="card-subtitle">${esc(t("demo_data", lang))}</p>
         </div>
       </div>
       <div id="past-assessments-slot"></div>
@@ -401,6 +401,7 @@ export async function renderStressPage(state, handlers) {
           crop: fd.get("crop"),
           symptoms: combinedSymptoms,
           filename: selectedFilename,
+          lang,
           image_data_url: selectedImageDataUrl || undefined,
           sample_image_path: selectedSamplePath || undefined,
           save_observation: fd.get("save_observation") === "on",

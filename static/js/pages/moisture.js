@@ -11,10 +11,12 @@ import {
   sourceBadge,
   statusBadge,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderMoisturePage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const perms = user.permissions || {};
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
@@ -38,9 +40,7 @@ export async function renderMoisturePage(state, handlers) {
     <div class="notice notice-navy">
       ${icon("droplets", 18)}
       <div>
-        <strong>Data Provenance &amp; Freshness Guarantee:</strong> Simulated sensor feeds are explicitly marked
-        <span class="badge badge-demo">DEMO DATA</span>. Stale readings older than a zone's freshness window or disconnected sensors
-        are never shown as healthy live data—manual field entry is always available below.
+        <strong>${esc(t("demo_data", lang))}:</strong> ${esc(t("moist_banner", lang))}
       </div>
     </div>
 
@@ -48,10 +48,10 @@ export async function renderMoisturePage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Manual Soil Moisture Entry</h2>
-            <p class="card-subtitle">Record a field probe or manual inspection reading immediately</p>
+            <h2 class="card-title">${esc(t("moist_entry_title", lang))}</h2>
+            <p class="card-subtitle">${esc(t("moist_entry_sub", lang))}</p>
           </div>
-          <span class="badge badge-teal">Manual Fallback Ready</span>
+          <span class="badge badge-teal">${esc(t("manual_entry", lang))}</span>
         </div>
         ${
           perms.can_record_readings
@@ -75,7 +75,7 @@ export async function renderMoisturePage(state, handlers) {
                    <input id="m-notes" name="notes" placeholder="e.g., Checked at 12 cm depth" />
                  </div>
                  <div class="field full" style="display:flex;justify-content:flex-end">
-                   <button type="submit" class="btn btn-teal">${icon("plus", 15)} Save Manual Reading</button>
+                   <button type="submit" class="btn btn-teal">${icon("plus", 15)} ${esc(t("moist_save_btn", lang))}</button>
                  </div>
                </form>`
             : `<div class="notice notice-amber"><div>Your role (${esc(user.role_label)}) has read-only access to moisture logs.</div></div>`
@@ -85,8 +85,8 @@ export async function renderMoisturePage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Moisture History Graph</h2>
-            <p class="card-subtitle">Compare zones or inspect a single field's readings over time</p>
+            <h2 class="card-title">${esc(t("moist_graph_title", lang))}</h2>
+            <p class="card-subtitle">${esc(t("chart_trends_sub", lang))}</p>
           </div>
           <select id="moisture-chart-filter" class="farm-select" style="font-size:0.82rem;padding:5px 10px">
             <option value="all">All Zones (${zones.length})</option>
@@ -100,8 +100,8 @@ export async function renderMoisturePage(state, handlers) {
     <section class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Zone-Wise Current Moisture &amp; Sensor State</h2>
-          <p class="card-subtitle">Test simulated readings, disconnection handling, or manual checks per zone</p>
+          <h2 class="card-title">${esc(t("moist_zone_state_title", lang))}</h2>
+          <p class="card-subtitle">${esc(t("zone_overview_sub", lang))}</p>
         </div>
       </div>
 
@@ -163,8 +163,8 @@ export async function renderMoisturePage(state, handlers) {
     <section class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Recent Reading Log</h2>
-          <p class="card-subtitle">All readings retain source type, calibration note, and exact timestamp</p>
+          <h2 class="card-title">${esc(t("moist_log_title", lang))}</h2>
+          <p class="card-subtitle">${esc(t("chart_trends_sub", lang))}</p>
         </div>
       </div>
       <div class="table-wrap" id="moisture-table-slot"></div>

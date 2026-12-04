@@ -10,10 +10,12 @@ import {
   severityBadge,
   showToast,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderAlertsPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const perms = user.permissions || {};
   const allAlerts = state.alerts || [];
   const categories = state.meta?.alert_categories || [];
@@ -30,19 +32,19 @@ export async function renderAlertsPage(state, handlers) {
   const contentHtml = `
     <section class="grid-3">
       <article class="kpi-card">
-        <div class="kpi-label"><span>Critical Active Alerts</span>${icon("alertTriangle", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("al_crit_kpi", lang))}</span>${icon("alertTriangle", 15)}</div>
         <div class="kpi-value" style="color:var(--red)">${activeCritical}</div>
-        <div class="kpi-meta">Low moisture or disconnected sensors</div>
+        <div class="kpi-meta">${esc(t("status_no_data", lang))} / ${esc(t("status_needs_attention", lang))}</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label"><span>Attention / Info Active</span>${icon("bell", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("al_warn_kpi", lang))}</span>${icon("bell", 15)}</div>
         <div class="kpi-value" style="color:var(--amber)">${activeWarn}</div>
-        <div class="kpi-meta">Stale data, high moisture, missing data, or stress</div>
+        <div class="kpi-meta">${esc(t("status_stale", lang))} / ${esc(t("status_possible_stress", lang))}</div>
       </article>
       <article class="kpi-card">
-        <div class="kpi-label"><span>Acknowledged History</span>${icon("checkCircle", 15)}</div>
+        <div class="kpi-label"><span>${esc(t("al_ack_kpi", lang))}</span>${icon("checkCircle", 15)}</div>
         <div class="kpi-value" style="color:var(--green)">${ackCount}</div>
-        <div class="kpi-meta">Preserved in alert audit trail</div>
+        <div class="kpi-meta">${esc(t("nav_history", lang))}</div>
       </article>
     </section>
 
@@ -66,7 +68,7 @@ export async function renderAlertsPage(state, handlers) {
             <option value="info">Info</option>
           </select>
         </div>
-        <input type="search" id="al-search" placeholder="Search zone or reason..." style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;min-width:220px" />
+        <input type="search" id="al-search" placeholder="${esc(t("al_search_ph", lang))}" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;min-width:220px" />
       </div>
     </section>
 
@@ -119,11 +121,11 @@ export async function renderAlertsPage(state, handlers) {
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button type="button" class="btn btn-primary btn-xs" data-al-zone="${a.zone_id}">Inspect Zone</button>
+            <button type="button" class="btn btn-primary btn-xs" data-al-zone="${a.zone_id}">${esc(t("inspect_zone", lang))}</button>
             ${
               a.status === "active" && perms.can_acknowledge_alerts
-                ? `<button type="button" class="btn btn-teal btn-xs" data-al-ack="${a.id}">Acknowledge</button>
-                   <button type="button" class="btn btn-secondary btn-xs" data-al-dismiss="${a.id}">Dismiss</button>`
+                ? `<button type="button" class="btn btn-teal btn-xs" data-al-ack="${a.id}">${esc(t("al_ack_btn", lang))}</button>
+                   <button type="button" class="btn btn-secondary btn-xs" data-al-dismiss="${a.id}">${esc(t("al_dismiss_btn", lang))}</button>`
                 : ""
             }
           </div>

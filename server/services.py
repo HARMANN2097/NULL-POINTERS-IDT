@@ -248,8 +248,9 @@ def simulate_demo_reading(conn: sqlite3.Connection, zone_id: int) -> dict | None
     return dict(row) if row else None
 
 
-def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
+def build_irrigation_guidance(zone: dict, weather: dict | None, lang: str = "en") -> dict:
     """Generate cautious, farmer-controlled advisory irrigation guidance for a single zone."""
+    lang = lang if lang in ("en", "kn", "hi") else "en"
     reading = zone.get("latest_reading")
     dq = zone.get("data_quality")
     missing_inputs: list[str] = []
@@ -261,21 +262,54 @@ def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
     if weather_available:
         rain_24h = float(weather.get("rainfall_mm_24h") or 0.0)
         forecast_rain = float(weather.get("forecast_rain_mm") or 0.0)
-        weather_note = (
-            f"{weather.get('source_label', 'DEMO WEATHER')}: {weather.get('temperature_c')}°C, "
-            f"{weather.get('humidity_pct')}% RH, 24h rain {rain_24h:.1f} mm, forecast rain {forecast_rain:.1f} mm "
-            f"(recorded {weather.get('recorded_at', 'unknown')})."
-        )
+        if lang == "kn":
+            weather_note = f"{weather.get('source_label', 'DEMO WEATHER')}: {weather.get('temperature_c')}°C, {weather.get('humidity_pct')}% ಆರ್ದ್ರತೆ, 24h ಮಳೆ {rain_24h:.1f} mm, ನಿರೀಕ್ಷಿತ ಮಳೆ {forecast_rain:.1f} mm."
+        elif lang == "hi":
+            weather_note = f"{weather.get('source_label', 'DEMO WEATHER')}: {weather.get('temperature_c')}°C, {weather.get('humidity_pct')}% आर्द्रता, 24h वर्षा {rain_24h:.1f} mm, संभावित वर्षा {forecast_rain:.1f} mm."
+        else:
+            weather_note = (
+                f"{weather.get('source_label', 'DEMO WEATHER')}: {weather.get('temperature_c')}°C, "
+                f"{weather.get('humidity_pct')}% RH, 24h rain {rain_24h:.1f} mm, forecast rain {forecast_rain:.1f} mm "
+                f"(recorded {weather.get('recorded_at', 'unknown')})."
+            )
     else:
-        missing_inputs.append("Weather & rainfall forecast unavailable for this farm location.")
-        weather_note = "Weather snapshot unavailable — do not rely on assumed rainfall."
+        missing_inputs.append(
+            "ಈ ಕೃಷಿ ಕ್ಷೇತ್ರಕ್ಕೆ ಹವಾಮಾನ ಮತ್ತು ಮಳೆ ಮುನ್ಸೂಚನೆ ಲಭ್ಯವಿಲ್ಲ."
+            if lang == "kn"
+            else "इस खेत के लिए मौसम और वर्षा पूर्वानुमान उपलब्ध नहीं है।"
+            if lang == "hi"
+            else "Weather & rainfall forecast unavailable for this farm location."
+        )
+        weather_note = (
+            "ಹವಾಮಾನ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ — ಅಂದಾಜು ಮಳೆಯ ಮೇಲೆ ಅವಲಂಬಿಸಬೇಡಿ."
+            if lang == "kn"
+            else "मौसम डेटा अनुपलब्ध है — अनुमानित वर्षा पर निर्भर न रहें।"
+            if lang == "hi"
+            else "Weather snapshot unavailable — do not rely on assumed rainfall."
+        )
+
+    disclaimer_text = (
+        "ಸಲಹೆಗಳು ಮಾತ್ರ: ಯಾವುದೇ ಪಂಪ್ ಅಥವಾ ವಾಲ್ವ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಚಾಲನೆಯಾಗುವುದಿಲ್ಲ. ರೈತರ ನಿರ್ಧಾರವೇ ಅಂತಿಮ."
+        if lang == "kn"
+        else "केवल सलाह: कोई भी पंप या वॉल्व स्वचालित रूप से नहीं चलता। किसान का निर्णय सर्वोपरि है।"
+        if lang == "hi"
+        else "Advisory guidance only. No irrigation pump or valve is activated automatically. Farmer judgement takes precedence."
+    )
 
     if dq in ("MISSING", "DISCONNECTED"):
         missing_inputs.append(
-            f"No current soil moisture reading ({'sensor disconnected' if dq == 'DISCONNECTED' else 'no entries recorded'})."
+            f"ಪ್ರಸ್ತುತ ಮಣ್ಣಿನ ತೇವಾಂಶ ಓದು ಲಭ್ಯವಿಲ್ಲ ({'ಸೆನ್ಸಾರ್ ಸಂಪರ್ಕ ಕಡಿತ' if dq == 'DISCONNECTED' else 'ಯಾವುದೇ ನಮೂದು ಇಲ್ಲ'})."
+            if lang == "kn"
+            else f"मिट्टी की नमी की वर्तमान रीडिंग उपलब्ध नहीं ({'सेंसर डिस्कनेक्ट' if dq == 'DISCONNECTED' else 'कोई प्रविष्टि नहीं'})."
+            if lang == "hi"
+            else f"No current soil moisture reading ({'sensor disconnected' if dq == 'DISCONNECTED' else 'no entries recorded'})."
         )
         reasons.append(
-            f"{zone['name']} ({zone['crop']} in {zone['soil_type']}) has no valid recent reading."
+            f"{zone['name']} ({zone['crop']}) ವಲಯದಲ್ಲಿ ತಾಜಾ ಮಾನ್ಯ ಓದು ಲಭ್ಯವಿಲ್ಲ."
+            if lang == "kn"
+            else f"{zone['name']} ({zone['crop']}) में कोई वैध हालिया रीडिंग नहीं है।"
+            if lang == "hi"
+            else f"{zone['name']} ({zone['crop']} in {zone['soil_type']}) has no valid recent reading."
         )
         reasons.append(weather_note)
         return {
@@ -285,23 +319,37 @@ def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
             "soil_type": zone["soil_type"],
             "irrigation_method": zone["irrigation_method"],
             "status_code": zone["status_code"],
-            "guidance_level": "Insufficient Current Data — Inspect Manually",
+            "guidance_level": (
+                "ಅಪೂರ್ಣ ಡೇಟಾ — ಹಸ್ತಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ"
+                if lang == "kn"
+                else "अपर्याप्त डेटा — मैन्युअल जांच करें"
+                if lang == "hi"
+                else "Insufficient Current Data — Inspect Manually"
+            ),
             "urgency": "attention",
             "reasons": reasons,
             "missing_inputs": missing_inputs,
             "last_updated": reading["recorded_at"] if reading else None,
-            "reading_summary": "Unavailable / Disconnected",
+            "reading_summary": "ಲಭ್ಯವಿಲ್ಲ / ಆಫ್‌ಲೈನ್" if lang == "kn" else "अनुपलब्ध / ऑफ़लाइन" if lang == "hi" else "Unavailable / Disconnected",
             "weather_summary": weather_note,
             "advisory_only": True,
-            "disclaimer": "Advisory only: no pumps or valves are controlled automatically. Check soil feel at root depth before irrigating.",
+            "disclaimer": disclaimer_text,
         }
 
     if dq == "STALE":
         missing_inputs.append(
-            f"Latest reading is {zone.get('hours_old')}h old, exceeding the {zone.get('freshness_hours')}h freshness window."
+            f"ಕೊನೆಯ ಓದು {zone.get('hours_old')} ಗಂಟೆ ಹಳೆಯದಾಗಿದೆ ({zone.get('freshness_hours')}h ಮಿತಿ ಮೀರಿದೆ)."
+            if lang == "kn"
+            else f"अंतिम रीडिंग {zone.get('hours_old')} घंटे पुरानी है ({zone.get('freshness_hours')}h सीमा से अधिक)।"
+            if lang == "hi"
+            else f"Latest reading is {zone.get('hours_old')}h old, exceeding the {zone.get('freshness_hours')}h freshness window."
         )
         reasons.append(
-            f"Last known moisture was {reading['value']:.1f}% VWC ({reading['source_display']}), which may no longer reflect current soil conditions."
+            f"ಕೊನೆಯ ತೇವಾಂಶ {reading['value']:.1f}% VWC ಆಗಿತ್ತು, ಇದು ಈಗಿನ ಮಣ್ಣಿನ ಸ್ಥಿತಿಯನ್ನು ಪ್ರತಿಬಿಂಬಿಸದಿರಬಹುದು."
+            if lang == "kn"
+            else f"अंतिम ज्ञात नमी {reading['value']:.1f}% VWC थी, जो वर्तमान मिट्टी की स्थिति से अलग हो सकती है।"
+            if lang == "hi"
+            else f"Last known moisture was {reading['value']:.1f}% VWC ({reading['source_display']}), which may no longer reflect current soil conditions."
         )
         reasons.append(weather_note)
         return {
@@ -311,15 +359,21 @@ def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
             "soil_type": zone["soil_type"],
             "irrigation_method": zone["irrigation_method"],
             "status_code": zone["status_code"],
-            "guidance_level": "Stale Data — Record Fresh Check Before Irrigating",
+            "guidance_level": (
+                "ಹಳೆಯ ಡೇಟಾ — ನೀರಾವರಿಗೂ ಮುನ್ನ ತಾಜಾ ಪರಿಶೀಲನೆ ದಾಖಲಿಸಿ"
+                if lang == "kn"
+                else "पुराना डेटा — सिंचाई से पहले ताज़ा जांच दर्ज करें"
+                if lang == "hi"
+                else "Stale Data — Record Fresh Check Before Irrigating"
+            ),
             "urgency": "attention",
             "reasons": reasons,
             "missing_inputs": missing_inputs,
             "last_updated": reading["recorded_at"],
-            "reading_summary": f"{reading['value']:.1f}% VWC (STALE · {zone.get('hours_old')}h ago)",
+            "reading_summary": f"{reading['value']:.1f}% VWC (STALE · {zone.get('hours_old')}h)",
             "weather_summary": weather_note,
             "advisory_only": True,
-            "disclaimer": "Advisory only: stale data should be confirmed with a fresh manual check before taking irrigation action.",
+            "disclaimer": disclaimer_text,
         }
 
     val = float(reading["value"])
@@ -327,43 +381,111 @@ def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
     high = float(zone["moisture_high"])
 
     reasons.append(
-        f"Latest moisture is {val:.1f}% VWC via {reading['source_display']} (target range {low:.1f}%–{high:.1f}% for {zone['crop']} in {zone['soil_type']})."
+        f"ಇತ್ತೀಚಿನ ಮಣ್ಣಿನ ತೇವಾಂಶ {val:.1f}% VWC ({zone['crop']} ಗುರಿ: {low:.1f}%–{high:.1f}%)."
+        if lang == "kn"
+        else f"हालिया मिट्टी की नमी {val:.1f}% VWC ({zone['crop']} लक्ष्य सीमा: {low:.1f}%–{high:.1f}%)।"
+        if lang == "hi"
+        else f"Latest moisture is {val:.1f}% VWC via {reading['source_display']} (target range {low:.1f}%–{high:.1f}% for {zone['crop']} in {zone['soil_type']})."
     )
     reasons.append(weather_note)
 
     if val < low:
         if forecast_rain >= 6.0:
-            guidance_level = "Cautious Review — Low Moisture vs Expected Rain"
+            guidance_level = (
+                "ಎಚ್ಚರಿಕೆಯ ಪರಿಶೀಲನೆ — ಕಡಿಮೆ ತೇವಾಂಶ ಮತ್ತು ಮಳೆ ನಿರೀಕ್ಷೆ"
+                if lang == "kn"
+                else "सतर्क समीक्षा — कम नमी बनाम संभावित वर्षा"
+                if lang == "hi"
+                else "Cautious Review — Low Moisture vs Expected Rain"
+            )
             urgency = "attention"
             reasons.append(
-                f"Moisture is below {low:.1f}%, but forecast indicates {forecast_rain:.1f} mm rain; verify sky/field conditions and consider a lighter cycle."
+                f"ತೇವಾಂಶ {low:.1f}% ಗಿಂತ ಕಡಿಮೆಯಿದೆ, ಆದರೆ {forecast_rain:.1f} mm ಮಳೆ ನಿರೀಕ್ಷೆ ಇದೆ."
+                if lang == "kn"
+                else f"नमी {low:.1f}% से कम है, पर {forecast_rain:.1f} mm वर्षा का अनुमान है; हल्की सिंचाई पर विचार करें।"
+                if lang == "hi"
+                else f"Moisture is below {low:.1f}%, but forecast indicates {forecast_rain:.1f} mm rain; verify sky/field conditions and consider a lighter cycle."
             )
         else:
-            guidance_level = "Consider Irrigation Review"
+            guidance_level = (
+                "ಸಂಭಾವ್ಯ ನೀರಿನ ಒತ್ತಡ — ನೀರಾವರಿ ಪರಿಶೀಲನೆ ಮಾಡಿ"
+                if lang == "kn"
+                else "संभावित जल तनाव — सिंचाई की आवश्यकता का मूल्यांकन करें"
+                if lang == "hi"
+                else "Consider Irrigation Review"
+            )
             urgency = "critical"
             reasons.append(
-                f"Root-zone moisture ({val:.1f}%) is below the configured {low:.1f}% lower threshold with minimal expected rainfall."
+                f"ಮೂಲ-ವಲಯ ತೇವಾಂಶ ({val:.1f}%) ಕನಿಷ್ಠ ಮಿತಿ ({low:.1f}%) ಗಿಂತ ಕಡಿಮೆಯಿದೆ."
+                if lang == "kn"
+                else f"जड़-क्षेत्र नमी ({val:.1f}%) निर्धारित {low:.1f}% सीमा से नीचे है और वर्षा कम है।"
+                if lang == "hi"
+                else f"Root-zone moisture ({val:.1f}%) is below the configured {low:.1f}% lower threshold with minimal expected rainfall."
             )
     elif val > high:
-        guidance_level = "Defer Irrigation — Elevated Soil Moisture"
+        guidance_level = (
+            "ಅಧಿಕ ತೇವಾಂಶ — ನೀರಾವರಿ ಮುಂದೂಡಿ ಮತ್ತು ಬಸಿದುಹೋಗುವಿಕೆ ಪರಿಶೀಲಿಸಿ"
+            if lang == "kn"
+            else "अधिक नमी — जल निकासी जाँचें और अनावश्यक सिंचाई से बचें"
+            if lang == "hi"
+            else "Defer Irrigation — Elevated Soil Moisture"
+        )
         urgency = "attention"
         reasons.append(
-            f"Moisture ({val:.1f}%) exceeds the {high:.1f}% upper limit; pause watering and check drainage in {zone['soil_type']}."
+            f"ತೇವಾಂಶ ({val:.1f}%) ಮೇಲ್ಮಿತಿ ({high:.1f}%) ಮೀರಿದೆ; ನೀರು ಹಾಯಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ."
+            if lang == "kn"
+            else f"नमी ({val:.1f}%) ऊपरी सीमा ({high:.1f}%) से अधिक है; सिंचाई रोकें और जल निकासी जाँचें।"
+            if lang == "hi"
+            else f"Moisture ({val:.1f}%) exceeds the {high:.1f}% upper limit; pause watering and check drainage in {zone['soil_type']}."
         )
     elif rain_24h >= 8.0 or forecast_rain >= 8.0:
-        guidance_level = "Hold & Monitor — Recent or Expected Rainfall"
+        guidance_level = (
+            "ಕಾಯ್ದು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ — ಮಳೆ ಸಂದರ್ಭ"
+            if lang == "kn"
+            else "निगरानी रखें — हालिया या संभावित वर्षा"
+            if lang == "hi"
+            else "Hold & Monitor — Recent or Expected Rainfall"
+        )
         urgency = "normal"
-        reasons.append("Soil moisture is within range and rainfall context reduces immediate watering urgency.")
+        reasons.append(
+            "ತೇವಾಂಶ ಸರಿಯಾಗಿದೆ ಮತ್ತು ಮಳೆಯ ಕಾರಣ ತಕ್ಷಣ ನೀರು ಹಾಯಿಸುವ ಅಗತ್ಯ ಕಡಿಮೆ ಇದೆ."
+            if lang == "kn"
+            else "नमी सीमा में है और वर्षा के कारण तत्काल सिंचाई की आवश्यकता कम है।"
+            if lang == "hi"
+            else "Soil moisture is within range and rainfall context reduces immediate watering urgency."
+        )
     elif val <= low + 4.0:
-        guidance_level = "Monitor Closely — Approaching Lower Threshold"
+        guidance_level = (
+            "ಗಮನ ಅಗತ್ಯವಿದೆ — ಕನಿಷ್ಠ ಮಿತಿಗೆ ಸಮೀಪ"
+            if lang == "kn"
+            else "ध्यान दें — निचली सीमा के करीब"
+            if lang == "hi"
+            else "Monitor Closely — Approaching Lower Threshold"
+        )
         urgency = "attention"
         reasons.append(
-            f"Moisture is within 4% of the lower threshold in {zone['soil_type']}; plan a manual check within the next 12–24 hours."
+            f"ತೇವಾಂಶ ಕನಿಷ್ಠ ಮಿತಿಗಿಂತ 4% ಒಳಗಿದೆ; ಮುಂದಿನ 12–24 ಗಂಟೆಗಳಲ್ಲಿ ಪರಿಶೀಲಿಸಿ."
+            if lang == "kn"
+            else f"नमी निचली सीमा से 4% के भीतर है; अगले 12–24 घंटों में मैन्युअल जांच करें।"
+            if lang == "hi"
+            else f"Moisture is within 4% of the lower threshold in {zone['soil_type']}; plan a manual check within the next 12–24 hours."
         )
     else:
-        guidance_level = "Hold / Monitor — Within Target Range"
+        guidance_level = (
+            "ಆರೋಗ್ಯಕರ — ಮೇಲ್ವಿಚಾರಣೆ ಮುಂದುವರಿಸಿ"
+            if lang == "kn"
+            else "स्वस्थ — निगरानी जारी रखें"
+            if lang == "hi"
+            else "Hold / Monitor — Within Target Range"
+        )
         urgency = "normal"
-        reasons.append("Current reading sits comfortably inside the configured target range for this zone.")
+        reasons.append(
+            "ಪ್ರಸ್ತುತ ಮಣ್ಣಿನ ತೇವಾಂಶವು ಗುರಿ ವ್ಯಾಪ್ತಿಯೊಳಗೆ ಆರೋಗ್ಯಕರವಾಗಿದೆ."
+            if lang == "kn"
+            else "वर्तमान मिट्टी की नमी निर्धारित लक्ष्य सीमा के भीतर है।"
+            if lang == "hi"
+            else "Current reading sits comfortably inside the configured target range for this zone."
+        )
 
     return {
         "zone_id": zone["id"],
@@ -380,7 +502,7 @@ def build_irrigation_guidance(zone: dict, weather: dict | None) -> dict:
         "reading_summary": f"{val:.1f}% VWC ({reading['source_display']})",
         "weather_summary": weather_note,
         "advisory_only": True,
-        "disclaimer": "Advisory guidance only. No irrigation pump or valve is activated automatically. Farmer judgement takes precedence.",
+        "disclaimer": disclaimer_text,
     }
 
 
@@ -421,11 +543,13 @@ def run_indicative_stress_assessment(
     crop: str,
     symptoms_input: str,
     zone: dict | None,
+    lang: str = "en",
 ) -> dict:
     """
     Generate an explicitly labelled DEMO indicative plant stress assessment.
     Never claims definitive disease diagnosis; flags low confidence when inputs are weak.
     """
+    lang = lang if lang in ("en", "kn", "hi") else "en"
     text = f"{filename} {symptoms_input}".lower()
     dims = _inspect_image_dimensions(image_bytes) if image_bytes else None
     size_kb = (len(image_bytes) / 1024.0) if image_bytes else 0.0
@@ -434,24 +558,42 @@ def run_indicative_stress_assessment(
     if not image_bytes or size_kb < 3.0 or ("blur" in text or "unclear" in text or "dark" in text):
         return {
             "model_version": "AgriPulse-Demo-Heuristic-v1",
-            "stress_label": "Low Confidence — Unable to Make a Reliable Assessment",
-            "confidence_level": "Low Confidence",
+            "stress_label": (
+                "ಕಡಿಮೆ ವಿಶ್ವಾಸ — ವಿಶ್ವಾಸಾರ್ಹ ಅಂದಾಜು ಸಾಧ್ಯವಿಲ್ಲ"
+                if lang == "kn"
+                else "कम विश्वास — विश्वसनीय आकलन संभव नहीं"
+                if lang == "hi"
+                else "Low Confidence — Unable to Make a Reliable Assessment"
+            ),
+            "confidence_level": "ಕಡಿಮೆ ವಿಶ್ವಾಸ" if lang == "kn" else "कम विश्वास" if lang == "hi" else "Low Confidence",
             "confidence_score": 28,
             "explanation": (
-                "The uploaded image appears too small, blurry, or lacks enough clear leaf detail and symptom context "
-                "for an indicative visual estimate."
+                "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಚಿತ್ರವು ಮಸುಕಾಗಿದೆ ಅಥವಾ ಸ್ಪಷ್ಟ ಎಲೆ ವಿವರಗಳಿಲ್ಲ."
+                if lang == "kn"
+                else "अपलोड की गई छवि धुंधली या बहुत छोटी है जिससे स्पष्ट पत्ती विवरण नहीं मिल पा रहा।"
+                if lang == "hi"
+                else "The uploaded image appears too small, blurry, or lacks enough clear leaf detail and symptom context for an indicative visual estimate."
             ),
             "alternative_causes": (
-                "Insufficient visual clarity prevents distinguishing normal leaf variation from water deficit, "
-                "nutrient imbalance, pest feeding, or foliar disease."
+                "ಚಿತ್ರ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಕಾರಣ ನೀರಿನ ಒತ್ತಡ, ಪೋಷಕಾಂಶ ಕೊರತೆ ಅಥವಾ ಕೀಟಗಳ ನಡುವೆ ವ್ಯತ್ಯಾಸ ಗುರುತಿಸಲಾಗದು."
+                if lang == "kn"
+                else "अस्पष्ट छवि के कारण जल तनाव, पोषक तत्व कमी या कीट के बीच अंतर नहीं किया जा सकता।"
+                if lang == "hi"
+                else "Insufficient visual clarity prevents distinguishing normal leaf variation from water deficit, nutrient imbalance, pest feeding, or foliar disease."
             ),
             "limitations": (
-                "DEMO HEURISTIC ESTIMATE ONLY: Cannot provide a reliable assessment without a clear, well-lit close-up "
-                "photograph of affected leaves and zone context."
+                "DEMO HEURISTIC ESTIMATE ONLY: ಸ್ಪಷ್ಟ ಬೆಳಕಿನಲ್ಲಿ ಹತ್ತಿರದ ಎಲೆ ಫೋಟೋ ಅಗತ್ಯವಿದೆ."
+                if lang == "kn"
+                else "DEMO HEURISTIC ESTIMATE ONLY: सटीक संकेत के लिए साफ दिन के उजाले में फोटो आवश्यक है।"
+                if lang == "hi"
+                else "DEMO HEURISTIC ESTIMATE ONLY: Cannot provide a reliable assessment without a clear, well-lit close-up photograph of affected leaves and zone context."
             ),
             "recommendations": (
-                "Capture a sharper daylight close-up showing both upper and lower leaf surfaces; confirm soil moisture "
-                "manually at root depth and consult an agricultural adviser if symptoms spread."
+                "ಬೆಳಕಿನಲ್ಲಿ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ; ಮಣ್ಣಿನ ತೇವಾಂಶವನ್ನು ಕೈಯಿಂದ ಪರಿಶೀಲಿಸಿ."
+                if lang == "kn"
+                else "दिन के उजाले में पत्ती के दोनों ओर की साफ फोटो लें और मिट्टी की नमी हाथ से जाँचें।"
+                if lang == "hi"
+                else "Capture a sharper daylight close-up showing both upper and lower leaf surfaces; confirm soil moisture manually at root depth and consult an agricultural adviser if symptoms spread."
             ),
         }
 
@@ -464,99 +606,180 @@ def run_indicative_stress_assessment(
         score = 66 if moisture_val is not None and moisture_val < float(zone["moisture_low"]) else 54
         return {
             "model_version": "AgriPulse-Demo-Heuristic-v1",
-            "stress_label": "Possible Moisture / Heat Stress Indicator (Demo Estimate)",
-            "confidence_level": "Moderate (Indicative Only)" if score >= 60 else "Indicative (Uncertain)",
+            "stress_label": (
+                "ಸಂಭಾವ್ಯ ನೀರಿನ / ಶಾಖದ ಒತ್ತಡ ಸೂಚನೆ (ಡೆಮೊ ಅಂದಾಜು)"
+                if lang == "kn"
+                else "संभावित जल / गर्मी तनाव संकेत (डेमो अनुमान)"
+                if lang == "hi"
+                else "Possible Moisture / Heat Stress Indicator (Demo Estimate)"
+            ),
+            "confidence_level": (
+                ("ಮಧ್ಯಮ (ಸೂಚನಾತ್ಮಕ)" if score >= 60 else "ಸೂಚನಾತ್ಮಕ (ಅನಿಶ್ಚಿತ)")
+                if lang == "kn"
+                else ("मध्यम (सांकेतिक)" if score >= 60 else "सांकेतिक (अनिश्चित)")
+                if lang == "hi"
+                else ("Moderate (Indicative Only)" if score >= 60 else "Indicative (Uncertain)")
+            ),
             "confidence_score": score,
             "explanation": (
-                f"Submitted photo{dim_note} and symptom cues ('{symptoms_input or filename}') suggest possible leaf "
-                f"wilting or curling in {crop}."
-                + (
-                    f" Recent zone moisture ({moisture_val:.1f}% VWC) is below the configured threshold, reinforcing a possible water-stress check."
-                    if moisture_val is not None and zone and moisture_val < float(zone["moisture_low"])
-                    else " Soil moisture context alone does not confirm water stress."
+                f"{crop} ಎಲೆ ಫೋಟೋ{dim_note} ಮತ್ತು ಲಕ್ಷಣಗಳು ಎಲೆ ಬಾಡುವ/ಸುರುಳಿ ಸೂಚನೆಯನ್ನು ತೋರಿಸುತ್ತವೆ."
+                if lang == "kn"
+                else f"{crop} फोटो{dim_note} और लक्षण पत्तियों के मुरझाने या मुड़ने का संकेत देते हैं।"
+                if lang == "hi"
+                else (
+                    f"Submitted photo{dim_note} and symptom cues ('{symptoms_input or filename}') suggest possible leaf wilting or curling in {crop}."
+                    + (
+                        f" Recent zone moisture ({moisture_val:.1f}% VWC) is below the configured threshold, reinforcing a possible water-stress check."
+                        if moisture_val is not None and zone and moisture_val < float(zone["moisture_low"])
+                        else " Soil moisture context alone does not confirm water stress."
+                    )
                 )
             ),
             "alternative_causes": (
-                "Midday heat/transpiration lag, sap-sucking pests (whiteflies/aphids), viral leaf curl, "
-                "root damage, or salinity can produce very similar curling or wilting."
+                "ಮಧ್ಯಾಹ್ನದ ಬಿಸಿಲು, ರಸ ಹೀರುವ ಕೀಟಗಳು, ವೈರಲ್ ಎಲೆ ಸುರುಳಿ ಅಥವಾ ಲವಣಾಂಶವೂ ಇದೇ ರೀತಿ ಕಾಣಿಸಬಹುದು."
+                if lang == "kn"
+                else "दोपहर की गर्मी, रस चूसने वाले कीट, वायरल लीफ कर्ल या लवणता भी ऐसे ही लक्षण दिखा सकते हैं।"
+                if lang == "hi"
+                else "Midday heat/transpiration lag, sap-sucking pests (whiteflies/aphids), viral leaf curl, root damage, or salinity can produce very similar curling or wilting."
             ),
             "limitations": (
-                "DEMO HEURISTIC ESTIMATE ONLY — NOT A DISEASE DIAGNOSIS. This prototype evaluates filename/symptom cues "
-                "and zone context rather than a certified computer-vision pathology model."
+                "DEMO HEURISTIC ESTIMATE ONLY — ಖಚಿತ ರೋಗನಿರ್ಣಯವಲ್ಲ."
+                if lang == "kn"
+                else "DEMO HEURISTIC ESTIMATE ONLY — यह पक्का रोग निदान नहीं है।"
+                if lang == "hi"
+                else "DEMO HEURISTIC ESTIMATE ONLY — NOT A DISEASE DIAGNOSIS. This prototype evaluates filename/symptom cues and zone context rather than a certified computer-vision pathology model."
             ),
             "recommendations": (
-                "Check root-zone soil moisture by hand at 10–15 cm depth; inspect leaf undersides for pests; re-check leaf "
-                "recovery in early morning cool hours; consult a local agronomist before applying treatments."
+                "10–15 ಸೆಂ.ಮೀ ಆಳದಲ್ಲಿ ಮಣ್ಣಿನ ತೇವಾಂಶ ಪರೀಕ್ಷಿಸಿ ಮತ್ತು ಎಲೆ ಕೆಳಭಾಗದಲ್ಲಿ ಕೀಟಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+                if lang == "kn"
+                else "10–15 सेमी गहराई पर मिट्टी की नमी हाथ से जाँचें और पत्ती के नीचे कीट देखें।"
+                if lang == "hi"
+                else "Check root-zone soil moisture by hand at 10–15 cm depth; inspect leaf undersides for pests; re-check leaf recovery in early morning cool hours; consult a local agronomist before applying treatments."
             ),
         }
 
     if any(k in text for k in ("yellow", "chlorosis", "pale", "spot", "blight", "brown", "rust")):
         return {
             "model_version": "AgriPulse-Demo-Heuristic-v1",
-            "stress_label": "Possible Chlorosis / Foliar Stress Indicator (Demo Estimate)",
-            "confidence_level": "Indicative (Overlapping Causes)",
+            "stress_label": (
+                "ಸಂಭಾವ್ಯ ಹಳದಿ / ಎಲೆ ಒತ್ತಡ ಸೂಚನೆ (ಡೆಮೊ ಅಂದಾಜು)"
+                if lang == "kn"
+                else "संभावित पीलापन / क्लोरोसिस तनाव (डेमो अनुमान)"
+                if lang == "hi"
+                else "Possible Chlorosis / Foliar Stress Indicator (Demo Estimate)"
+            ),
+            "confidence_level": "ಸೂಚನಾತ್ಮಕ (ಬಹು ಕಾರಣಗಳು)" if lang == "kn" else "सांकेतिक (कई संभावित कारण)" if lang == "hi" else "Indicative (Overlapping Causes)",
             "confidence_score": 52,
             "explanation": (
-                f"Submitted photo{dim_note} and visible notes indicate potential leaf yellowing or spotting on {crop}. "
-                "Visual chlorosis or necrotic spotting is non-specific and frequently overlaps across multiple causes."
+                f"{crop} ಎಲೆ ಫೋಟೋ{dim_note} ಹಳದಿ ಬಣ್ಣ ಅಥವಾ ಚುಕ್ಕೆಗಳನ್ನು ಸೂಚಿಸುತ್ತದೆ; ಇದಕ್ಕೆ ಹಲವು ಕಾರಣಗಳಿರಬಹುದು."
+                if lang == "kn"
+                else f"{crop} फोटो{dim_note} पत्तियों के पीलेपन या धब्बों को दर्शाता है, जिसके कई समान कारण हो सकते हैं।"
+                if lang == "hi"
+                else f"Submitted photo{dim_note} and visible notes indicate potential leaf yellowing or spotting on {crop}. Visual chlorosis or necrotic spotting is non-specific and frequently overlaps across multiple causes."
             ),
             "alternative_causes": (
-                "Nitrogen/iron/magnesium deficiency, over-irrigation or poor root aeration, early fungal/bacterial leaf spot, "
-                "soil salinity, or aging lower leaves can all trigger yellowing or spots."
+                "ಸಾರಜನಕ/ಕಬ್ಬಿಣದ ಕೊರತೆ, ಅಧಿಕ ನೀರಾವರಿ, ಶಿಲೀಂಧ್ರ ಎಲೆ ಚುಕ್ಕೆ ಅಥವಾ ಮಣ್ಣಿನ ಲವಣಾಂಶ."
+                if lang == "kn"
+                else "नाइट्रोजन/आयरन की कमी, अधिक सिंचाई/जलभराव, फफूंद धब्बे या मिट्टी की लवणता।"
+                if lang == "hi"
+                else "Nitrogen/iron/magnesium deficiency, over-irrigation or poor root aeration, early fungal/bacterial leaf spot, soil salinity, or aging lower leaves can all trigger yellowing or spots."
             ),
             "limitations": (
-                "DEMO HEURISTIC ESTIMATE ONLY — NOT A CONFIRMED DIAGNOSIS. Do not assume water stress or apply chemical sprays "
-                "based solely on an indicative visual estimate."
+                "DEMO HEURISTIC ESTIMATE ONLY — ಖಚಿತ ರೋಗನಿರ್ಣಯವಲ್ಲ."
+                if lang == "kn"
+                else "DEMO HEURISTIC ESTIMATE ONLY — केवल अनुमान के आधार पर रासायनिक छिड़काव न करें।"
+                if lang == "hi"
+                else "DEMO HEURISTIC ESTIMATE ONLY — NOT A CONFIRMED DIAGNOSIS. Do not assume water stress or apply chemical sprays based solely on an indicative visual estimate."
             ),
             "recommendations": (
-                "Note whether yellowing affects older lower leaves or young shoots; check if soil is waterlogged; "
-                "share sample photos and zone history with an agricultural adviser for confirmation."
+                "ಮಣ್ಣಿನಲ್ಲಿ ನೀರು ನಿಂತಿದೆಯೇ ನೋಡಿ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಾರರೊಂದಿಗೆ ಫೋಟೋ ಹಂಚಿಕೊಳ್ಳಿ."
+                if lang == "kn"
+                else "जाँचें कि मिट्टी में जलभराव तो नहीं है और पुष्टि के लिए कृषि सलाहकार से संपर्क करें।"
+                if lang == "hi"
+                else "Note whether yellowing affects older lower leaves or young shoots; check if soil is waterlogged; share sample photos and zone history with an agricultural adviser for confirmation."
             ),
         }
 
     if any(k in text for k in ("healthy", "normal", "green", "good")):
         return {
             "model_version": "AgriPulse-Demo-Heuristic-v1",
-            "stress_label": "No Obvious Stress Signals Noted (Demo Estimate)",
-            "confidence_level": "Indicative (Routine Check)",
+            "stress_label": (
+                "ಗಮನಾರ್ಹ ಒತ್ತಡ ಕಂಡುಬಂದಿಲ್ಲ (ಡೆಮೊ ಅಂದಾಜು)"
+                if lang == "kn"
+                else "कोई स्पष्ट तनाव संकेत नहीं (डेमो अनुमान)"
+                if lang == "hi"
+                else "No Obvious Stress Signals Noted (Demo Estimate)"
+            ),
+            "confidence_level": "ಸೂಚನಾತ್ಮಕ (ನಿಯಮಿತ ತಪಾಸಣೆ)" if lang == "kn" else "सांकेतिक (नियमित जांच)" if lang == "hi" else "Indicative (Routine Check)",
             "confidence_score": 68,
             "explanation": (
-                f"Submitted photo{dim_note} and notes suggest uniform green foliage in {crop} without obvious severe "
-                "wilting or discoloration cues."
+                f"{crop} ಬೆಳೆಯ ಎಲೆಗಳು ಸಮನಾದ ಹಸಿರು ಬಣ್ಣದಲ್ಲಿವೆ."
+                if lang == "kn"
+                else f"{crop} की पत्तियाँ सामान्य हरी दिख रही हैं और कोई गंभीर तनाव संकेत नहीं दिखता।"
+                if lang == "hi"
+                else f"Submitted photo{dim_note} and notes suggest uniform green foliage in {crop} without obvious severe wilting or discoloration cues."
             ),
             "alternative_causes": (
-                "Early sub-visual water deficit, root-zone pests, or hidden underside leaf issues may still exist even "
-                "when upper canopy leaves appear green."
+                "ಆರಂಭಿಕ ಬೇರು ಒತ್ತಡ ಅಥವಾ ಎಲೆಯ ಕೆಳಭಾಗದ ಕೀಟಗಳು ಮೇಲಿನಿಂದ ಕಾಣಿಸದಿರಬಹುದು."
+                if lang == "kn"
+                else "शुरुआती जड़ तनाव या पत्ती के नीचे के कीट ऊपरी पत्तियों पर तुरंत न दिखें।"
+                if lang == "hi"
+                else "Early sub-visual water deficit, root-zone pests, or hidden underside leaf issues may still exist even when upper canopy leaves appear green."
             ),
             "limitations": (
-                "DEMO HEURISTIC ESTIMATE ONLY: An apparently healthy image does not guarantee crop health or eliminate the "
-                "need for routine field inspection."
+                "DEMO HEURISTIC ESTIMATE ONLY: ನಿಯಮಿತ ಕ್ಷೇತ್ರ ವೀಕ್ಷಣೆ ಮುಂದುವರಿಸಿ."
+                if lang == "kn"
+                else "DEMO HEURISTIC ESTIMATE ONLY: सामान्य दिखने का अर्थ यह नहीं कि खेत की नियमित जांच बंद करें।"
+                if lang == "hi"
+                else "DEMO HEURISTIC ESTIMATE ONLY: An apparently healthy image does not guarantee crop health or eliminate the need for routine field inspection."
             ),
             "recommendations": (
-                "Continue routine soil moisture checks and periodic canopy walks; log any emerging changes in leaf color or vigor."
+                "ನಿಯಮಿತ ಮಣ್ಣಿನ ತೇವಾಂಶ ತಪಾಸಣೆ ಮುಂದುವರಿಸಿ."
+                if lang == "kn"
+                else "नियमित मिट्टी की नमी जांच और खेत निरीक्षण जारी रखें।"
+                if lang == "hi"
+                else "Continue routine soil moisture checks and periodic canopy walks; log any emerging changes in leaf color or vigor."
             ),
         }
 
     return {
         "model_version": "AgriPulse-Demo-Heuristic-v1",
-        "stress_label": "General Plant Inspection — Uncertain Stress Signal (Demo Estimate)",
-        "confidence_level": "Low-to-Moderate Confidence",
+        "stress_label": (
+            "ಸಾಮಾನ್ಯ ಸಸ್ಯ ತಪಾಸಣೆ — ಅನಿಶ್ಚಿತ ಸಂಕೇತ (ಡೆಮೊ)"
+            if lang == "kn"
+            else "सामान्य पौधा निरीक्षण — अनिश्चित संकेत (डेमो)"
+            if lang == "hi"
+            else "General Plant Inspection — Uncertain Stress Signal (Demo Estimate)"
+        ),
+        "confidence_level": "ಕಡಿಮೆ-ಮಧ್ಯಮ ವಿಶ್ವಾಸ" if lang == "kn" else "कम-मध्यम विश्वास" if lang == "hi" else "Low-to-Moderate Confidence",
         "confidence_score": 41,
         "explanation": (
-            f"Photo received{dim_note} for {crop}, but without specific symptom observations or clear stress contrast, "
-            "the demonstration heuristic cannot narrow down a primary stress indicator."
+            f"{crop} ಫೋಟೋ ಸ್ವೀಕರಿಸಲಾಗಿದೆ{dim_note}, ಆದರೆ ನಿರ್ದಿಷ್ಟ ಲಕ್ಷಣಗಳಿಲ್ಲದೆ ಸ್ಪಷ್ಟ ಒತ್ತಡ ಗುರುತಿಸಲಾಗದು."
+            if lang == "kn"
+            else f"{crop} फोटो प्राप्त हुआ{dim_note}, पर विशिष्ट लक्षणों के बिना मुख्य तनाव संकेत तय नहीं किया जा सकता।"
+            if lang == "hi"
+            else f"Photo received{dim_note} for {crop}, but without specific symptom observations or clear stress contrast, the demonstration heuristic cannot narrow down a primary stress indicator."
         ),
         "alternative_causes": (
-            "Mild abiotic variations (sunlight angle, dust on foliage), early moisture shifts, nutrient imbalance, "
-            "or early pest activity may appear subtle in general canopy shots."
+            "ಸೂರ್ಯನ ಬೆಳಕು, ಧೂಳು, ಆರಂಭಿಕ ತೇವಾಂಶ ಬದಲಾವಣೆ ಅಥವಾ ಕೀಟ ಚಟುವಟಿಕೆ ಇರಬಹುದು."
+            if lang == "kn"
+            else "धूप का कोण, धूल, हल्का नमी बदलाव, पोषक तत्व असंतुलन या शुरुआती कीट गतिविधि संभव।"
+            if lang == "hi"
+            else "Mild abiotic variations (sunlight angle, dust on foliage), early moisture shifts, nutrient imbalance, or early pest activity may appear subtle in general canopy shots."
         ),
         "limitations": (
-            "DEMO HEURISTIC ESTIMATE ONLY: Add visible symptom notes (e.g., yellowing, wilting, spots) or upload a closer "
-            "daylight leaf photo for clearer guidance."
+            "DEMO HEURISTIC ESTIMATE ONLY: ಸ್ಪಷ್ಟ ಲಕ್ಷಣಗಳನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಹತ್ತಿರದ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+            if lang == "kn"
+            else "DEMO HEURISTIC ESTIMATE ONLY: बेहतर अनुमान के लिए स्पष्ट लक्षण जोड़ें या नज़दीकी फोटो अपलोड करें।"
+            if lang == "hi"
+            else "DEMO HEURISTIC ESTIMATE ONLY: Add visible symptom notes (e.g., yellowing, wilting, spots) or upload a closer daylight leaf photo for clearer guidance."
         ),
         "recommendations": (
-            "Record specific visible observations (location on plant, leaf underside condition, soil feel) and consult "
-            "an agricultural adviser if symptoms worsen."
+            "ನಿರ್ದಿಷ್ಟ ಲಕ್ಷಣಗಳನ್ನು ದಾಖಲಿಸಿ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಾರರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+            if lang == "kn"
+            else "विशेष लक्षण दर्ज करें और लक्षण बढ़ने पर कृषि सलाहकार से सलाह लें।"
+            if lang == "hi"
+            else "Record specific visible observations (location on plant, leaf underside condition, soil feel) and consult an agricultural adviser if symptoms worsen."
         ),
     }
 

@@ -184,7 +184,7 @@ export function renderLandingPage(state, handlers) {
   });
 
   root.querySelector("#hero-ai-scroll-btn")?.addEventListener("click", () => {
-    root.querySelector("#ai-demo")?.scrollIntoView({ behavior: "smooth" });
+    handlers.navigate("simulator");
   });
 
   root.querySelector("#landing-open-dash")?.addEventListener("click", () => handlers.navigate("dashboard"));

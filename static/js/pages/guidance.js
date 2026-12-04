@@ -11,10 +11,12 @@ import {
   showToast,
   statusBadge,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderGuidancePage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const perms = user.permissions || {};
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
@@ -30,7 +32,7 @@ export async function renderGuidancePage(state, handlers) {
     return;
   }
 
-  const res = await apiRequest(`/api/guidance?farm_id=${selectedFarm.id}`);
+  const res = await apiRequest(`/api/guidance?farm_id=${selectedFarm.id}&lang=${lang}`);
   const items = res.guidance || [];
   const weather = res.weather;
   const zones = selectedFarm.zones || [];
@@ -39,17 +41,15 @@ export async function renderGuidancePage(state, handlers) {
     <div class="notice notice-navy">
       ${icon("compass", 18)}
       <div>
-        <strong>Advisory Decision Support Only — No Automatic Pump or Valve Control:</strong>
-        Suggestions below combine available soil moisture readings, zone crop/soil metadata, and rainfall context.
-        Missing or stale readings are explicitly disclosed so farmers make the final irrigation decision.
+        <strong>${esc(t("advisory_only", lang))}:</strong> ${esc(t("guid_banner", lang))}
       </div>
     </div>
 
     <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h2 class="card-title">Farm Weather &amp; Rainfall Context</h2>
-          ${weather && weather.is_available ? `<span class="badge badge-demo">${esc(weather.source_label)}</span>` : `<span class="badge badge-warning">Unavailable</span>`}
+          <h2 class="card-title">${esc(t("guid_weather_title", lang))}</h2>
+          ${weather && weather.is_available ? `<span class="badge badge-demo">${esc(weather.source_label)}</span>` : `<span class="badge badge-warning">${esc(t("unavailable", lang))}</span>`}
         </div>
         ${
           weather && weather.is_available
@@ -88,7 +88,7 @@ export async function renderGuidancePage(state, handlers) {
             </div>
 
             <div>
-              <strong style="font-size:0.84rem;color:var(--navy)">Why this guidance is shown:</strong>
+              <strong style="font-size:0.84rem;color:var(--navy)">${esc(t("guid_why_title", lang))}</strong>
               <ul style="margin:6px 0 0 18px;padding:0;font-size:0.84rem;color:var(--text-muted);display:grid;gap:4px">
                 ${g.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}
               </ul>
@@ -98,7 +98,7 @@ export async function renderGuidancePage(state, handlers) {
               g.missing_inputs && g.missing_inputs.length > 0
                 ? `<div class="notice notice-amber" style="font-size:0.81rem">
                      <div>
-                       <strong>Missing / Unreliable Inputs Disclosed:</strong>
+                       <strong>${esc(t("guid_missing_title", lang))}</strong>
                        <ul style="margin:4px 0 0 16px;padding:0">
                          ${g.missing_inputs.map((m) => `<li>${esc(m)}</li>`).join("")}
                        </ul>
@@ -112,9 +112,9 @@ export async function renderGuidancePage(state, handlers) {
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${perms.can_log_irrigation ? `<button type="button" class="btn btn-teal btn-xs" data-log-irr="${g.zone_id}">Log Manual Irrigation</button>` : ""}
-              ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-log-rd="${g.zone_id}">Update Soil Reading</button>` : ""}
-              <button type="button" class="btn btn-ghost btn-xs" data-open-zone="${g.zone_id}">Inspect Zone →</button>
+              ${perms.can_log_irrigation ? `<button type="button" class="btn btn-teal btn-xs" data-log-irr="${g.zone_id}">${esc(t("guid_log_btn", lang))}</button>` : ""}
+              ${perms.can_record_readings ? `<button type="button" class="btn btn-secondary btn-xs" data-log-rd="${g.zone_id}">${esc(t("guid_update_rd", lang))}</button>` : ""}
+              <button type="button" class="btn btn-ghost btn-xs" data-open-zone="${g.zone_id}">${esc(t("inspect_zone", lang))} →</button>
             </div>
           </article>
         `;

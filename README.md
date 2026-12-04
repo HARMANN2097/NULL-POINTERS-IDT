@@ -33,7 +33,16 @@ You can click **Try Interactive Demo** on the landing page or sign in on the Aut
 - **Backend:** Python 3 (`http.server.ThreadingHTTPServer`), modular REST JSON API (`server/api.py`, `server/services.py`, `server/auth.py`, `server/config.py`)
 - **Database & Storage:** SQLite (`server/db.py`, persisted in `data/agripulse.db`) + local plant photo uploads (`uploads/`)
 - **Authentication & Security:** `PBKDF2-HMAC-SHA256` password hashing, persistent bearer session tokens, role-based access control (`farmer`, `worker`, `adviser`), and input/upload validation
-- **Frontend:** Modular HTML5 + ES6 JavaScript modules (`static/js/pages/*`, `static/js/components.js`) + responsive custom CSS design system (`static/css/styles.css`) + interactive SVG charts (`static/js/charts.js`) + inline SVG icons (`static/js/icons.js`)
+- **Frontend:** Modular HTML5 + ES6 JavaScript modules (`static/js/pages/*`, `static/js/components.js`, `static/js/i18n.js`, `static/js/ai_demo.js`) + responsive custom CSS light/dark design system (`static/css/styles.css`) + theme-aware interactive SVG charts (`static/js/charts.js`) + inline SVG icons (`static/js/icons.js`)
+- **Cloud Hosting:** Vercel Python Serverless entrypoint (`api/index.py`, `vercel.json`) using `/tmp` demo SQLite & upload directories when `VERCEL` environment is active.
+
+---
+
+## Core Enhancements
+
+- **Complete Theme Engine (Light / Dark / System Default):** Zero-flash pre-paint theme initialization in `static/index.html`, deep navy & charcoal dark surfaces across all pages, tables, modals, and SVG charts, persisted in `localStorage` and configurable in navigation or Settings.
+- **Multilingual Support (English, ಕನ್ನಡ, हिन्दी):** Centralized 231-key dictionary (`static/js/i18n.js`) plus localized backend guidance and stress assessment strings (`server/services.py`) supporting instant switching across landing, auth, dashboard, simulator, monitoring, alerts, history, and settings.
+- **AI Smart Irrigation Simulator (`#simulator` & Landing Page):** Interactive 4-zone virtual farm, 5 demonstration scenarios (Healthy, Water Stress, Excess Water, Heat Stress, Combined Stress), synchronized sliders & inputs (soil moisture, temperature, humidity, rainfall, crop, soil, growth stage, sensor freshness), live gauges, trend/weather charts, before-and-after comparison, plant photo upload preview & demo check, `"Why did the AI reach this conclusion?"` explainable AI panel, and 5 advisory irrigation recommendation states.
 
 ---
 

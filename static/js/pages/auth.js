@@ -67,11 +67,11 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
                   <p class="card-subtitle" style="margin-bottom:16px">${esc(t("auth_welcome_sub", lang))}</p>
                   <form id="login-form" class="form-grid" style="grid-template-columns:1fr">
                     <div class="field">
-                      <label for="login-email">Email Address</label>
+                      <label for="login-email">${esc(t("auth_email_lbl", lang))}</label>
                       <input id="login-email" name="email" type="email" required placeholder="you@example.com" />
                     </div>
                     <div class="field">
-                      <label for="login-password">Password</label>
+                      <label for="login-password">${esc(t("auth_pw_lbl", lang))}</label>
                       <input id="login-password" name="password" type="password" required placeholder="Enter password" />
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%">${esc(t("auth_tab_login", lang))}</button>
@@ -83,15 +83,15 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
                   <p class="card-subtitle" style="margin-bottom:16px">${esc(t("auth_create_sub", lang))}</p>
                   <form id="register-form" class="form-grid" style="grid-template-columns:1fr">
                     <div class="field">
-                      <label for="reg-name">Full Name</label>
+                      <label for="reg-name">${esc(t("auth_name_lbl", lang))}</label>
                       <input id="reg-name" name="name" required placeholder="e.g., Suresh Patil" />
                     </div>
                     <div class="field">
-                      <label for="reg-email">Email Address</label>
+                      <label for="reg-email">${esc(t("auth_email_lbl", lang))}</label>
                       <input id="reg-email" name="email" type="email" required placeholder="suresh@farm.in" />
                     </div>
                     <div class="field">
-                      <label for="reg-role">Account Role</label>
+                      <label for="reg-role">${esc(t("auth_role_lbl", lang))}</label>
                       <select id="reg-role" name="role">
                         <option value="farmer">Farmer / Farm Manager (Full Setup &amp; Control)</option>
                         <option value="worker">Farm Worker (Field Entry &amp; Alerts)</option>
@@ -99,15 +99,15 @@ export function renderAuthPage(state, handlers, initialTab = "login") {
                       </select>
                     </div>
                     <div class="field">
-                      <label for="reg-password">Password (min 6 characters)</label>
+                      <label for="reg-password">${esc(t("auth_pw_lbl", lang))} (min 6)</label>
                       <input id="reg-password" name="password" type="password" minlength="6" required placeholder="Create a password" />
                     </div>
-                    <button type="submit" class="btn btn-teal" style="width:100%">Create Account &amp; Continue</button>
+                    <button type="submit" class="btn btn-teal" style="width:100%">${esc(t("auth_create_btn", lang))}</button>
                   </form>
                 `
                 : `
-                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">Reset Password</h2>
-                  <p class="card-subtitle" style="margin-bottom:16px">Academic prototype password reset (no external email service needed).</p>
+                  <h2 class="card-title" style="font-size:1.25rem;margin-bottom:4px">${esc(t("auth_reset_title", lang))}</h2>
+                  <p class="card-subtitle" style="margin-bottom:16px">${esc(t("auth_reset_sub", lang))}</p>
                   ${
                     !resetStepCode
                       ? `

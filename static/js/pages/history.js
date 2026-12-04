@@ -11,10 +11,12 @@ import {
   showToast,
   sourceBadge,
 } from "../components.js";
+import { getActiveLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderHistoryPage(state, handlers) {
   const user = state.user;
+  const lang = getActiveLang(state);
   const farms = state.farms || [];
   const selectedFarm = farms.find((f) => f.id === state.selectedFarmId) || farms[0] || null;
   const zones = selectedFarm?.zones || [];
@@ -40,13 +42,13 @@ export async function renderHistoryPage(state, handlers) {
     <section class="card no-print">
       <div class="card-header">
         <div>
-          <h2 class="card-title">History Filters &amp; Report Generation</h2>
-          <p class="card-subtitle">Filter chronological records by farm, zone, and date range, then export or print a field summary</p>
+          <h2 class="card-title">${esc(t("hist_title", lang))}</h2>
+          <p class="card-subtitle">${esc(t("hist_summary", lang))}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">${icon("download", 14)} Download CSV</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">${icon("download", 14)} Download JSON</button>
-          <button type="button" class="btn btn-primary btn-sm" id="print-report-btn">${icon("printer", 14)} Print / Save PDF</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">${icon("download", 14)} ${esc(t("hist_csv", lang))}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">${icon("download", 14)} ${esc(t("hist_json", lang))}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="print-report-btn">${icon("printer", 14)} ${esc(t("hist_print", lang))}</button>
         </div>
       </div>
 
@@ -73,7 +75,7 @@ export async function renderHistoryPage(state, handlers) {
           <label for="hf-end">End Date</label>
           <div style="display:flex;gap:8px">
             <input id="hf-end" name="end_date" type="date" value="${esc(endDate)}" />
-            <button type="submit" class="btn btn-teal btn-sm">Apply</button>
+            <button type="submit" class="btn btn-teal btn-sm">${esc(t("apply", lang))}</button>
           </div>
         </div>
       </form>
@@ -94,11 +96,11 @@ export async function renderHistoryPage(state, handlers) {
     <section class="card">
       <div class="card-header no-print" style="flex-wrap:wrap">
         <div class="tabs" id="history-tabs">
-          <button type="button" class="tab-btn active" data-htab="readings">Soil Readings</button>
-          <button type="button" class="tab-btn" data-htab="observations">Observations</button>
-          <button type="button" class="tab-btn" data-htab="assessments">Stress Assessments</button>
-          <button type="button" class="tab-btn" data-htab="irrigation">Irrigation Logs</button>
-          <button type="button" class="tab-btn" data-htab="alerts">Alerts</button>
+          <button type="button" class="tab-btn active" data-htab="readings">${esc(t("hist_tab_readings", lang))}</button>
+          <button type="button" class="tab-btn" data-htab="observations">${esc(t("hist_tab_obs", lang))}</button>
+          <button type="button" class="tab-btn" data-htab="assessments">${esc(t("hist_tab_assess", lang))}</button>
+          <button type="button" class="tab-btn" data-htab="irrigation">${esc(t("hist_tab_irr", lang))}</button>
+          <button type="button" class="tab-btn" data-htab="alerts">${esc(t("hist_tab_alerts", lang))}</button>
         </div>
       </div>
       <div id="history-records-slot"></div>

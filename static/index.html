@@ -4,7 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriPulse — AI-Based Smart Irrigation &amp; Plant Stress Monitoring</title>
-  <meta name="description" content="Field-specific soil moisture monitoring, indicative plant stress inspection, and farmer-controlled irrigation guidance. Academic prototype by Team NULL POINTERS, BMSIT&amp;M." />
+  <meta name="description" content="Field-specific soil moisture monitoring, indicative plant stress inspection, and farmer-controlled irrigation guidance." />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("agripulse_theme") || "system";
+        var resolved = pref === "system"
+          ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : (pref === "dark" ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-pref", pref);
+        var lang = localStorage.getItem("agripulse_lang") || "en";
+        if (lang === "en" || lang === "kn" || lang === "hi") {
+          document.documentElement.setAttribute("lang", lang);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>

@@ -2,7 +2,7 @@
 
 import { apiRequest, getToken, setToken } from "./api.js";
 import { showToast } from "./components.js";
-import { applyTheme, getStoredLang, getTheme, setStoredLang, toggleTheme } from "./i18n.js";
+import { applyTheme, cycleThemePref, getStoredLang, getThemePref, setStoredLang } from "./i18n.js";
 import { renderAlertsPage } from "./pages/alerts.js";
 import { renderAuthPage } from "./pages/auth.js";
 import { renderDashboardPage } from "./pages/dashboard.js";
@@ -12,6 +12,7 @@ import { renderHistoryPage } from "./pages/history.js";
 import { renderLandingPage } from "./pages/landing.js";
 import { renderMoisturePage } from "./pages/moisture.js";
 import { renderSettingsPage } from "./pages/settings.js";
+import { renderSimulatorPage } from "./pages/simulator.js";
 import { renderStressPage } from "./pages/stress.js";
 
 const state = {
@@ -125,7 +126,7 @@ const handlers = {
     state.user = u;
   },
   toggleTheme: () => {
-    toggleTheme();
+    cycleThemePref();
     renderRoute();
   },
   setLanguage: async (lang) => {
@@ -148,6 +149,11 @@ async function renderRoute() {
 
   if (name === "landing") {
     renderLandingPage(state, handlers);
+    return;
+  }
+
+  if (name === "simulator") {
+    await renderSimulatorPage(state, handlers);
     return;
   }
 
@@ -194,8 +200,16 @@ async function renderRoute() {
 }
 
 async function bootstrap() {
-  applyTheme(getTheme());
+  applyTheme(getThemePref());
   setStoredLang(getStoredLang());
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (getThemePref() === "system") {
+        applyTheme("system");
+        renderRoute();
+      }
+    });
+  }
   try {
     state.meta = await apiRequest("/api/meta");
     const token = getToken();

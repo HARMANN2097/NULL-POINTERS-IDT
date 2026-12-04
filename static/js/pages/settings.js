@@ -2,13 +2,13 @@
 
 import { apiRequest } from "../api.js";
 import { esc, renderAppShell, showToast } from "../components.js";
-import { applyTheme, getActiveLang, getTheme, setStoredLang, t } from "../i18n.js";
+import { applyTheme, getActiveLang, getThemePref, setStoredLang, t } from "../i18n.js";
 import { icon } from "../icons.js";
 
 export async function renderSettingsPage(state, handlers) {
   const user = state.user;
   const lang = getActiveLang(state);
-  const currentTheme = getTheme();
+  const currentTheme = getThemePref();
   const perms = user.permissions || {};
   const farms = state.farms || [];
 
@@ -17,8 +17,8 @@ export async function renderSettingsPage(state, handlers) {
       <article class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">User Profile &amp; Preferences</h2>
-            <p class="card-subtitle">Manage your display details, units, notification toggles, and language preference</p>
+            <h2 class="card-title">${esc(t("set_title", lang))}</h2>
+            <p class="card-subtitle">${esc(t("set_sub", lang))}</p>
           </div>
           <span class="badge badge-teal">${esc(user.role_label)}</span>
         </div>
@@ -45,19 +45,20 @@ export async function renderSettingsPage(state, handlers) {
           </div>
 
           <div class="field">
-            <label for="set-lang">Interface Language (1st: EN, 2nd: KN, 3rd: HI)</label>
+            <label for="set-lang">${esc(t("set_lang_lbl", lang))}</label>
             <select id="set-lang" name="language">
-              <option value="en" ${lang === "en" ? "selected" : ""}>English (1st)</option>
-              <option value="kn" ${lang === "kn" ? "selected" : ""}>ಕನ್ನಡ · Kannada (2nd)</option>
-              <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी · Hindi (3rd)</option>
+              <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
+              <option value="kn" ${lang === "kn" ? "selected" : ""}>ಕನ್ನಡ</option>
+              <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="set-theme">${esc(t("theme_pref_title", lang))} — Color Theme</label>
+            <label for="set-theme">${esc(t("set_theme_lbl", lang))}</label>
             <select id="set-theme" name="theme">
-              <option value="light" ${currentTheme === "light" ? "selected" : ""}>Light Mode</option>
-              <option value="dark" ${currentTheme === "dark" ? "selected" : ""}>Dark Mode</option>
+              <option value="light" ${currentTheme === "light" ? "selected" : ""}>${esc(t("theme_light", lang))}</option>
+              <option value="dark" ${currentTheme === "dark" ? "selected" : ""}>${esc(t("theme_dark", lang))}</option>
+              <option value="system" ${currentTheme === "system" ? "selected" : ""}>${esc(t("theme_system", lang))} Default</option>
             </select>
           </div>
 
@@ -96,7 +97,7 @@ export async function renderSettingsPage(state, handlers) {
           </div>
 
           <div class="field full" style="display:flex;justify-content:flex-end">
-            <button type="submit" class="btn btn-primary">${esc(t("save_settings", lang))}</button>
+            <button type="submit" class="btn btn-primary">${esc(t("set_save", lang))}</button>
           </div>
         </form>
       </article>
@@ -105,8 +106,8 @@ export async function renderSettingsPage(state, handlers) {
         <article class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Role-Aware Permissions</h3>
-              <p class="card-subtitle">Active access profile for ${esc(user.role_label)}</p>
+              <h3 class="card-title">${esc(t("set_perms_title", lang))}</h3>
+              <p class="card-subtitle">${esc(user.role_label)}</p>
             </div>
             ${icon("shield", 18)}
           </div>
@@ -132,14 +133,14 @@ export async function renderSettingsPage(state, handlers) {
         </article>
 
         <article class="card">
-          <h3 class="card-title" style="margin-bottom:6px">Privacy, Data Provenance &amp; Prototype Controls</h3>
+          <h3 class="card-title" style="margin-bottom:6px">${esc(t("set_privacy_title", lang))}</h3>
           <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px">
             AgriPulse stores only farm profiles, zone parameters, moisture entries, observation notes, uploaded plant photos, and alert history
             in a local SQLite database (<code>data/agripulse.db</code>) on this server. No external third-party cloud weather, AI APIs, or hardware controllers are connected unless explicitly configured.
           </p>
           ${
             perms.can_manage_settings
-              ? `<button type="button" class="btn btn-danger btn-sm" id="reset-demo-btn">${icon("refresh", 14)} Reset Demo Seed Data</button>`
+              ? `<button type="button" class="btn btn-danger btn-sm" id="reset-demo-btn">${icon("refresh", 14)} ${esc(t("set_reset_demo", lang))}</button>`
               : `<span class="badge badge-neutral">Only Farmer / Manager accounts can reset demo seed data</span>`
           }
         </article>

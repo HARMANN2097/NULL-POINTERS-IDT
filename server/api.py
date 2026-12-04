@@ -748,12 +748,14 @@ def handle_api_request(method: str, raw_path: str, body: dict | None, token: str
             if not image_path:
                 raise ApiError(400, "Please upload a plant photograph or select a sample leaf image.")
 
+            lang = str(payload.get("lang", user.get("language", "en"))).strip()
             result = run_indicative_stress_assessment(
                 image_bytes=image_bytes,
                 filename=filename or image_path,
                 crop=crop,
                 symptoms_input=symptoms,
                 zone=enriched_zone,
+                lang=lang,
             )
             now_iso = utc_now_iso()
 
@@ -879,6 +881,7 @@ def handle_api_request(method: str, raw_path: str, body: dict | None, token: str
             if not farm_ids:
                 return 200, {"guidance": []}, {}
             target_farm_id = _parse_int(qs["farm_id"][0], "farm_id") if qs.get("farm_id") else farm_ids[0]
+            lang = qs.get("lang", [user.get("language", "en")])[0]
             _assert_farm_access(conn, uid, target_farm_id)
             weather = conn.execute(
                 "SELECT * FROM weather_snapshots WHERE farm_id = ? ORDER BY recorded_at DESC, id DESC LIMIT 1",
@@ -886,7 +889,7 @@ def handle_api_request(method: str, raw_path: str, body: dict | None, token: str
             ).fetchone()
             w_dict = dict(weather) if weather else None
             zones = conn.execute("SELECT * FROM zones WHERE farm_id = ? ORDER BY id ASC", (target_farm_id,)).fetchall()
-            guidance_items = [build_irrigation_guidance(enrich_zone(conn, z), w_dict) for z in zones]
+            guidance_items = [build_irrigation_guidance(enrich_zone(conn, z), w_dict, lang=lang) for z in zones]
             return 200, {"guidance": guidance_items, "weather": w_dict}, {}
 
         if method == "POST" and path == "/api/irrigation":
